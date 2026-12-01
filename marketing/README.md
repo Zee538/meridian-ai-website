@@ -20,6 +20,7 @@ All three read our context from `.agents/product-marketing.md`. **Fill in its TO
 | `.agents/product-marketing.md` | Who we are, who we sell to, budget and channels | No (blocked in `netlify.toml`) |
 | `.claude/skills/` | Marketing skills + `meridian-marketing-agent` | No |
 | `marketing/competitors.md` | Who to tear down next | No |
+| `marketing/strategy/` | Market scan, 5-year strategy and the 2027 calendar | No |
 | `marketing/teardowns/<domain>/` | Each run: `playbook.md`, `plays.md`, CSVs, `reach/` raw data | No |
 | `marketing/content/` | Scripts and posts written from plays | No |
 
