@@ -1,6 +1,6 @@
 # Meridian AI: Bahamas market scan and 5-year strategy
 
-Written 1 December 2026. The yearly calendar that puts this into action is in [`plan-2027.md`](plan-2027.md).
+Written 1 December 2026. The 2027 growth playbook (campaigns, outreach, proposals, rollout video, calendar) is in [`playbook-2027.md`](playbook-2027.md).
 
 **The 5-year goal:** Meridian is the #1 AI agency in the Bahamas. People know the name, it's the company they trust to be reliable and get results, and it's the first one they call, from a corner shop to a bank.
 
@@ -84,7 +84,7 @@ Three things to do:
 | Government (BPL, Water & Sewerage, NIB) | AI for high volumes of customer enquiries | Slow to close, but defines the category |
 
 ### Phases
-- **Year 1 (2027):** become the most visible AI brand among small businesses, publish 10 case studies, partner with the SBDC and the Chamber, and sign one large-company pilot. See `plan-2027.md`.
+- **Year 1 (2027):** become the most visible AI brand among small businesses, publish 10 case studies, partner with the SBDC and the Chamber, and sign one large-company pilot. See `playbook-2027.md`.
 - **Years 2–3:** focus on clinics, restaurants, schools and professional firms. Win 3–5 large clients. Publish a "State of AI in Bahamian Business" report and event every year. Become the expert the press calls.
 - **Years 4–5:** partner with a telecom company or bank, win a government contract, enter awards, expand to Grand Bahama and the Family Islands, then the Caribbean (Cayman, Turks and Caicos, Barbados). Launch a Meridian AI academy.
 
