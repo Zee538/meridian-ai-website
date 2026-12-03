@@ -80,7 +80,15 @@ If we're 2 or more clients behind at a quarterly review, increase outreach to 8 
 
 ## 3. The rollout video
 
-**What it is:** a 90-second brand film that introduces Meridian to the country. We shoot it in December 2026 and release it on **Tuesday 19 January 2027**.
+**What it is:** a 90-second brand film that introduces Meridian to the country. A hired Nassau videographer shoots it in December 2026. It premieres at **Rollout Night on Thursday 18 March 2027** and goes public on **Friday 19 March**.
+
+### How we film
+- **Real footage only. No AI-generated video**, because it looks cheap. Every video, ad and reel is filmed with a real camera, with real people and real places.
+  - The one exception is the AI receptionist's voice: that *is* our product, so we record it straight from the live system.
+- **For now:** hire a local videographer for the rollout shoot (3 days plus the Junkanoo morning) and the edit. Get 3 quotes. Ask each for their showreel, their price for raw footage plus the edit, and when they can deliver.
+- **Goal: buy our own camera kit by 30 June 2027**, or sooner once 6 clients have signed. That means a mirrorless camera, a lens, two lapel mics, a small light and a tripod or gimbal.
+  - From then on we film the weekly content ourselves and only hire for big shoots (the Independence film, Meridian AI Day, client films).
+- **Until the camera arrives**, weekly posts are filmed on a phone (real footage, natural light, lapel mic) and use the videographer's extra footage from the rollout shoot.
 **How we copied it:**
 - From **Kalik's "242 to the World"**: lead with Bahamian pride.
 - From **Atlantis's 25th-anniversary films**: tell a human story, not a list of features.
@@ -103,18 +111,20 @@ After hours, a Nassau business misses a call. Our AI answers it in a Bahamian vo
 ### Shoot schedule (December 2026 to January 2027)
 | Date | What | Owner |
 |---|---|---|
-| Thu 3–Tue 8 Dec | Lock the script and shot list. Choose: hire a local videographer, or shoot ourselves (iPhone in 4K, gimbal, two lapel mics). Ask 2–3 clients to appear and get them to **sign a filming consent form**. | Z |
+| Thu 3–Tue 8 Dec | Lock the script and shot list. **Get 3 videographer quotes and book one** for 12–19 Dec and the morning of 26 Dec. Ask 2–3 clients to appear and get them to **sign a filming consent form**. | Z |
 | By Thu 10 Dec | Music: approach a Bahamian artist or producer for a licensed track. Get written permission to use it. | R |
 | Sat 12 Dec | Nassau exteriors at sunrise and sunset (bridge, Bay Street, Arawak Cay, Fort Fincastle steps). Public places only. | Z |
 | Mon 14–Wed 16 Dec | Client locations (school before the Christmas break, clinic, restaurant) and the desk set that matches the photo ad | Z + R |
 | Sat 19 Dec | Founders' on-camera lines, plus behind-the-scenes footage for later social posts | Z + R |
 | **Sat 26 Dec (early morning)** | **Junkanoo Boxing Day parade on Bay Street**: wide shots of the crowd and the energy. Ask a group's leader before close-ups of a specific group or costume. | Z |
 | Fri 1 Jan | New Year's Day Junkanoo: extra footage to fill gaps | Z |
-| Sat 2–Tue 12 Jan | Edit. Generate the AI's voice in ElevenLabs and add captions. Make every version listed below. | Z |
-| Wed 13 Jan | Review together and fix | Z + R |
-| Tue 12–Mon 18 Jan | Teasers: 3 short clips ("Something's coming for Bahamian business. 19.01.") | Z |
-| **Tue 19 Jan** | **Release day**: post everywhere, send the press release, launch ads using the cuts below, and message our whole network | Z + R |
-| Thu 28 Jan | **Rollout Night**: a launch mixer for about 40 guests (clients, the SBDC, the Chamber, press, local creators). Show the film and do live demos. This copies BTC's "Feel the Vibes" launches. | R |
+| Mon 4 Jan–Fri 12 Feb | The videographer edits. We record the AI receptionist's voice from the live system and add captions. All the versions listed below are made. | Videographer + Z |
+| Wed 17 Feb | First cut: review together and send one list of changes | Z + R |
+| Fri 26 Feb | Final film and all versions delivered | Videographer |
+| By Mon 1 Mar | Book the Rollout Night venue and send invitations | R |
+| Mon 8–Wed 17 Mar | Teasers: 3 short clips ("Something's coming for Bahamian business. 18.03.") | Z |
+| **Thu 18 Mar** | **Rollout Night**: the film premieres at a launch mixer for about 40 guests (clients, the SBDC, the Chamber, press, local creators), with live demos. This copies BTC's "Feel the Vibes" launches. | R |
+| **Fri 19 Mar** | **Public release**: post everywhere, send the press release, launch ads using the versions below, and message our whole network | Z + R |
 
 ### Versions to cut from the shoot
 - 90 s hero film (YouTube, Facebook, website)
@@ -129,13 +139,13 @@ After hours, a Nassau business misses a call. Our AI answers it in a Bahamian vo
 
 | Their campaign | Why it works | Meridian version | When |
 |---|---|---|---|
-| **Kalik: "In Our Hands" / "242 to the World"** | Bahamian pride; the brand becomes part of the culture | The rollout film, plus the **"Built in Nassau. For Bahamian business."** line on every ad, proposal and post | Jan, plus the Independence push in Jul |
+| **Kalik: "In Our Hands" / "242 to the World"** | Bahamian pride; the brand becomes part of the culture | The rollout film, plus the **"Built in Nassau. For Bahamian business."** line on every ad, proposal and post | Mar, plus the Independence push in Jul |
 | **Sands: "Truly Bahamian"** | The local challenger against the outsiders | Position ourselves against **overseas vendors**, not local competitors: "Your AI team is in Nassau, not Miami." | All year |
-| **BTC: "Feel the Vibes" launch events** | A live event turns a launch into news | **Rollout Night** (28 Jan) and **Meridian AI Day** (Oct) | Jan, Oct |
+| **BTC: "Feel the Vibes" launch events** | A live event turns a launch into news | **Rollout Night** (18 Mar) and **Meridian AI Day** (Oct) | Mar, Oct |
 | **BTC: 5-week Christmas campaign, ending with an in-store event** | A long build-up to one big day | **"Closed for the holidays? Your AI isn't."**: 5 weeks, ending with a pop-up | Dec 2026 and Dec 2027 |
 | **ALIV: daily giveaways on Instagram Stories** | A reason to watch Stories every day | **"Free Audit Friday"**: every Friday, one business wins a free AI and missed-call audit, announced in Stories | Weekly from Feb |
 | **ALIV: flying students home for the holidays** | A generous act gets talked about | **"AI for Good"**: one free setup each quarter for a charity, church or community group, filmed as a story | Quarterly |
-| **NPIPB: Bahamian artists and an album** | Local talent shares the work | A Bahamian artist's track for the rollout film; feature local creators in our content | Jan, Jul |
+| **NPIPB: Bahamian artists and an album** | Local talent shares the work | A Bahamian artist's track for the rollout film; feature local creators in our content | Mar, Jul |
 | **Ministry of Tourism: FoodieCon creator partnership** | Creators reach audiences that ads don't | Partner with 2–3 Nassau food and lifestyle creators for the restaurant campaign. Pay them and disclose the partnership. | Feb |
 | **Simplified Group: "world's first AI loan officer"** | A "first" gets free press | A **verifiable** Bahamian first, such as "AI receptionist with a Bahamian voice, built in Nassau". Only claim what we can prove. | Jul press release |
 | **Cable Bahamas + Keen i Media: 7 international awards** | Awards make a brand credible | Enter local and regional awards with the rollout film and case studies | Oct |
@@ -153,12 +163,13 @@ After hours, a Nassau business misses a call. Our AI answers it in a Bahamian vo
 |---|---|---|
 | Fri 1 Jan | New Year's Day (Junkanoo parade) | Footage; a "New Year, New Systems" teaser |
 | Sun 10 Jan | Majority Rule Day (holiday probably observed Mon 11 Jan) | Respectful heritage post, no selling |
-| **Mid-Jan (TBC)** | **Bahamas Business Outlook, Baha Mar** (the 2026 edition was 15 Jan) | Attend and network. Tease the film to business leaders. |
-| **Jan (TBC)** | **Chamber Business Readiness Expo** (the 2026 edition was 9 Jan) | Book an exhibitor table or attend |
-| Tue 19 Jan | **Meridian rollout** | Film release |
-| Thu 28 Jan | **Rollout Night** | Launch mixer |
+| **Mid-Jan (TBC)** | **Bahamas Business Outlook, Baha Mar** (the 2026 edition was 15 Jan) | Attend and network only. Collect cards for outreach. |
+| **Jan (TBC)** | **Chamber Business Readiness Expo** (the 2026 edition was 9 Jan) | Attend only (no stand in January) |
 | Feb (TBC) | Grand Bahama Business Outlook | Optional: first push outside Nassau |
 | Sun 14 Feb | Valentine's Day | Restaurant and salon bookings campaign |
+| **Thu 18 Mar** | **Rollout Night** | Film premiere and launch mixer |
+| **Fri 19 Mar** | **Meridian rollout** | Film goes public |
+| **Sat 20 Mar** | **Pop-up #1** | First "Talk to an AI" stand |
 | Fri 26–Mon 29 Mar | Easter (Good Friday to Easter Monday) | "Closed for Easter, still booking" |
 | Apr (TBC) | Eleuthera Business Outlook; National Family Island Regatta (Exuma) | Optional |
 | Apr, Jun, Sep, Dec (TBC) | Chamber Members Mix & Mingle (quarterly) | Join the Chamber and go to every one |
@@ -188,10 +199,11 @@ The **sector focus** each month decides who outreach targets that month.
 | Month | Campaign | Dates | Sector focus | Offer | Main channels | Copied from |
 |---|---|---|---|---|---|---|
 | Dec 2026 | **"Closed for the holidays? Your AI isn't."** | 14 Dec–2 Jan | All, especially restaurants and retail | Founding Client offer (set up before New Year's) | Meta test, posts, outreach to warm leads | BTC's 5-week Christmas campaign |
-| Jan | **Rollout: "Nassau never closes"**, then **"New Year, New Systems"** | 12 Jan teasers; 19 Jan release; 28 Jan Rollout Night; all month | All | Free 20-minute AI audit + Founding Client | Film, press release, ads, events | Kalik, BTC launches |
+| Jan | **"New Year, New Systems"** (no events this month) | 4–31 Jan | All | Free 20-minute AI audit + Founding Client | Outreach starts (5 businesses every weekday), Meta ads with the current photo and clay ads, posts, Business Outlook networking | ALIV/BTC promotions |
 | Feb | **"Never Miss a Valentine's Booking"** | 1–14 Feb | Restaurants, salons, spas | Founding Client | Creator partnerships, ads, walk-ins | Ministry's FoodieCon creators |
 | Feb | Workshop #1 + start of **Free Audit Friday** | Wed 24 Feb | All | Free | SBDC, Chamber | Solomon's education events |
-| Mar | **"Every Patient Call Answered"** | 1–31 Mar | Clinics: dental, medical, physio | Clinic package | /demo dental flow, personal outreach | — |
+| Mar | **Rollout: "Nassau never closes"** | Teasers 8 Mar; Rollout Night Thu 18 Mar; public release Fri 19 Mar; pop-up #1 Sat 20 Mar | All | Founding Client | Film, press release, ads, launch event, pop-up | Kalik, BTC launches |
+| Mar | **"Every Patient Call Answered"** (alongside the rollout) | 1–31 Mar | Clinics: dental, medical, physio | Clinic package | /demo dental flow, personal outreach | — |
 | Apr | **"How many calls are you missing?"** + free calculator | Calculator live Mon 12 Apr | All | Free calculator, then audit | Website, ads, workshop #2 (Wed 21 Apr) | Banks' "Live Digital" education |
 | May | **"Mother's Day Rush"** + the Bahamas AI Business Survey | 3–9 May; survey 3–31 May | Retail, restaurants, florists | Growth package | Ads, pop-up #2 | — |
 | Jun | **"Storm-Ready Business"** | 1–30 Jun | Property managers, insurance brokers, contractors, clinics | Free hurricane checklist | Ads, email, press | — |
@@ -315,7 +327,7 @@ Have it all ready by **Fri 30 Apr**. First pitches go out from **Mon 7 Jun**. Ta
 ## 9. Pop-ups and events
 
 ### Our own pop-ups (quarterly): "Talk to an AI" stand
-**When:** Sat 20 Feb, Sat 15 May, Sat 21 Aug and Sat 20 Nov (dates to confirm with each venue).
+**When:** Sat 20 Mar (the day after the rollout), Sat 15 May, Sat 21 Aug and Sat 20 Nov (dates to confirm with each venue).
 **Where:** ask, in this order:
 1. a mall (Mall at Marathon, where BTC holds its events)
 2. a co-working space
@@ -338,14 +350,14 @@ Have it all ready by **Fri 30 Apr**. First pitches go out from **Mon 7 Jun**. Ta
 | Event | Date | What we do |
 |---|---|---|
 | Bahamas Business Outlook | Mid-Jan (TBC) | Attend. Collect 20 business cards and follow up within 48 hours. |
-| Chamber Business Readiness Expo | Jan (TBC) | Exhibitor table if available |
+| Chamber Business Readiness Expo | Jan (TBC) | Attend and collect contacts. No stand in January. |
 | Chamber Members Mix & Mingle | Quarterly (TBC) | Join the Chamber. Both of us attend. |
 | Chamber Classic golf | Jul (TBC) | Sponsor a hole if the budget allows |
 | Global Entrepreneurship Week | 15–21 Nov | Run a free workshop |
 | Chamber Trade Expo | Early Dec (TBC) | Exhibitor booth (also check whether the 2026 one is still coming up) |
 
 ### Our own events
-- **Rollout Night**: Thu 28 Jan, about 40 guests
+- **Rollout Night**: Thu 18 Mar, about 40 guests
 - **Workshops**: Wed 24 Feb, Wed 21 Apr, Wed 21 Jul, Wed 17 Nov (Global Entrepreneurship Week)
 - **Meridian AI Day**: Thu 21 Oct, about 50 guests. Ask the Chamber or a bank to co-host.
 
@@ -359,14 +371,14 @@ Have it all ready by **Fri 30 Apr**. First pitches go out from **Mon 7 Jun**. Ta
 - **TV:** ZNS and Our News morning shows
 - **Radio:** business and talk shows
 
-R builds a contact list (name, outlet, email, what they cover) by **Fri 8 Jan**.
+R builds a contact list (name, outlet, email, what they cover) by **Fri 26 Feb**.
 
 **Press releases:**
 
 | Date | Story |
 |---|---|
-| Tue 19 Jan | "Bahamian-built AI company Meridian launches with a film celebrating Nassau businesses" |
-| Mon 22 Mar | First client results (with the client's permission and a quote from them) |
+| Fri 19 Mar | "Bahamian-built AI company Meridian launches with a film celebrating Nassau businesses" |
+| Tue 20 Apr | First client results (with the client's permission and a quote from them) |
 | Thu 1 Jul | Independence: "AI receptionist with a Bahamian voice, built in Nassau" |
 | Tue 21 Sep | "State of AI in Bahamian Business 2027" report findings |
 | Fri 22 Oct | Meridian AI Day recap and announcements |
@@ -383,7 +395,7 @@ R builds a contact list (name, outlet, email, what they cover) by **Fri 8 Jan**.
 
 **TV and radio:** pitch the founders' story along with each press release ("two Bahamians building AI at home"). Bring a live demo: call the AI on air.
 
-**Press kit** (in a shared folder, ready by Mon 18 Jan): founder bios and photos, logo files, 10 film stills, a one-page fact sheet, and a link to the demo number.
+**Press kit** (in a shared folder, ready by Mon 8 Mar): founder bios and photos, logo files, 10 film stills, a one-page fact sheet, and a link to the demo number.
 
 ---
 
@@ -404,7 +416,8 @@ R builds a contact list (name, outlet, email, what they cover) by **Fri 8 Jan**.
 - **Start:** the test (7–13 Dec, $105), then $15 a day with 2 ad sets.
 - **Grow:** add $5 a day whenever cost per booked call stays under $40 for 2 weeks.
 - **Refresh:** new creative for each monthly campaign. Always run one proof ad (case study) and one offer ad.
-- **Retargeting:** add it from Feb, aimed at people who watched 50% or more of the rollout film.
+- **Retargeting:** add it from late March, aimed at people who watched 50% or more of the rollout film.
+- **January to mid-March:** run the current photo and clay ads (both real-looking designs, not AI video) until the film is out.
 
 ---
 
@@ -453,7 +466,9 @@ This can live in Google Sheets or an n8n data table. Ask me to set it up.
 | Item | Estimate for 2027 |
 |---|---|
 | Meta ads | ~$8,000 ($450–$900 a month) |
-| Rollout film (videographer or kit, music licence) | $500–$1,500 |
+| Hired videographer for the rollout film (3 shoot days, Junkanoo morning, edit). Get 3 quotes. | $1,500–$3,000 |
+| Music licence (Bahamian artist) | included above, or ~$200–$500 |
+| Own camera kit (camera, lens, 2 lapel mics, light, tripod/gimbal), by 30 Jun | $1,500–$2,500 |
 | Pop-up kit and printing (banner, tablecloth, cards) | ~$900 |
 | Rollout Night and Meridian AI Day | ~$2,000 (less if co-hosted) |
 | Workshops | ~$400 |
@@ -461,7 +476,7 @@ This can live in Google Sheets or an n8n data table. Ask me to set it up.
 | Creator partnerships (Feb) | ~$300–$600 |
 | Report design and printing | ~$300 |
 | Referral payouts | paid only when a client signs |
-| **Total** | **about $12,500–$14,000** plus the Chamber fee |
+| **Total** | **about $15,000–$18,000** plus the Chamber fee |
 
 ---
 
@@ -469,7 +484,7 @@ This can live in Google Sheets or an n8n data table. Ask me to set it up.
 | By | What | Owner |
 |---|---|---|
 | Fri 4 Dec | Choose how the Meta ad collects responses and add a payment method. I'll build the test campaign paused for review. | Z |
-| Tue 8 Dec | Lock the film script and shot list. Videographer: hire or shoot ourselves. Client consent forms signed. | Z |
+| Tue 8 Dec | Lock the film script and shot list. Get 3 videographer quotes and book one. Client consent forms signed. | Z |
 | Tue 8 Dec | Check whether the Chamber Trade Expo is on this December, and the January Business Readiness Expo date | R |
 | Thu 10 Dec | Music for the film agreed | R |
 | Mon 7–Sun 13 Dec | Meta test runs | Z |
@@ -478,4 +493,5 @@ This can live in Google Sheets or an n8n data table. Ask me to set it up.
 | Mon 14 Dec | Order the pop-up kit and leave-behind cards | R |
 | Sat 26 Dec | Film the Junkanoo Boxing Day parade | Z |
 | Wed 30 Dec | Review the month, set up the pipeline sheet and choose the first 25 businesses for January | Z + R |
-| Fri 1 Jan | New Year's Day Junkanoo footage | Z |
+| Fri 1 Jan | New Year's Day Junkanoo footage (videographer, if booked) | Z |
+| **Mon 4 Jan** | **Outreach starts**: 5 businesses every weekday. Referral programme launches. | Z + R |
