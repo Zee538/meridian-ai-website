@@ -1,0 +1,131 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Montserrat:wght@500;600;700&display=swap">
+<style>
+:root{--dark:#0a1d18;--teal:#0fb98f;--gold:#e0b13a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;font-family:'DM Sans',sans-serif}
+#post{width:1080px;height:1350px;background:radial-gradient(ellipse at 50% 28%,#0f2a22 0%,#0a1d18 55%,#07140f 100%);position:relative;overflow:hidden;color:#fff}
+canvas{position:absolute;inset:0}
+.layer{position:absolute;left:0;right:0;display:flex;justify-content:center;text-align:center}
+.line{position:absolute;left:0;right:0;top:0;height:10px;background:linear-gradient(90deg,var(--teal),var(--gold))}
+#eyebrow{top:92px;font-family:Montserrat;font-weight:600;font-size:22px;letter-spacing:.38em;color:var(--gold)}
+#card{top:640px}
+.card{width:920px;height:230px;background:#fff;border-radius:32px;display:flex;align-items:center;justify-content:center;gap:44px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(15,185,143,.25)}
+.card .aid{height:150px}
+.card .x{font-family:Montserrat;font-weight:500;font-size:46px;color:#9aa8a3}
+.m{display:flex;align-items:center;gap:18px;--t:96px}
+.m .tile{width:var(--t);height:var(--t);border-radius:27px;background:#0a1612;display:flex;align-items:center;justify-content:center;border:2px solid rgba(224,177,58,.3)}
+.m .tile img{height:82%}
+.m .rule{width:4px;height:78px;border-radius:4px;background:linear-gradient(#e0b13a,#b98a1f)}
+.m .w{display:flex;flex-direction:column;gap:11px;line-height:1}
+.m .name{font-family:Montserrat;font-weight:700;font-size:41px;letter-spacing:.04em;color:var(--dark)}
+.m .sub{display:flex;align-items:center;gap:13px;font-family:Montserrat;font-weight:600;font-size:15px;letter-spacing:.42em;color:#2b4a40}
+.m .sub i{flex:1;min-width:12px;height:3px;background:var(--teal)}
+#head{top:935px;font-family:Montserrat;font-weight:700;font-size:62px;line-height:1.15}
+#head span{color:var(--teal)}
+#foot{top:1236px;font-size:24px;color:#a9c2b9}
+</style></head><body>
+<div id="post">
+ <canvas id="c" width="2160" height="2700" style="width:1080px;height:1350px"></canvas>
+ <div class="line"></div>
+ <div class="layer" id="eyebrow">NEW PARTNERSHIP</div>
+ <div class="layer" id="card"><div class="card">
+  <img class="aid" src="aid-logo-transparent.png">
+  <span class="x">×</span>
+  <div class="m"><span class="tile"><img src="logo-compass.png"></span><span class="rule"></span><span class="w"><span class="name">MERIDIAN</span><span class="sub"><i></i>AI SOLUTIONS<i></i></span></span></div>
+ </div></div>
+ <div class="layer" id="head"><div>AID is now powered by<br><span>Meridian AI.</span></div></div>
+ <div class="layer" id="foot">Built in Nassau. For Bahamian business.</div>
+</div>
+<script>
+// deterministic RNG
+let seed=7;const R=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const W=1080,H=1350,cv=document.getElementById('c'),g=cv.getContext('2d');g.scale(2,2);
+// brain silhouette (side view, facing left) as union of ellipses in unit space
+const E=[[.50,.40,.45,.33],[.20,.50,.19,.24],[.80,.44,.19,.27],[.48,.60,.30,.15],[.77,.70,.175,.125],[.60,.82,.055,.11]];
+const inside=(x,y)=>E.some(([cx,cy,rx,ry])=>((x-cx)/rx)**2+((y-cy)/ry)**2<=1);
+const S=470,OX=540-0.5*S,OY=360-0.52*S; // centre of brain ~ (540,360)
+const toPx=(u,v)=>[OX+u*S,OY+v*S];
+// boundary points
+const nodes=[];
+const bnd=[];
+for(let a=0;a<720;a++){ // march rays from several centres
+  for(const [cx,cy] of [[.5,.45],[.78,.72],[.60,.84]]){
+    const th=a/720*Math.PI*2;let r=0;while(r<.7&&inside(cx+Math.cos(th)*r,cy+Math.sin(th)*r))r+=.002;
+    if(r>.01&&r<.7){const x=cx+Math.cos(th)*r,y=cy+Math.sin(th)*r;
+      // keep only true outer boundary: point just outside must be outside all
+      if(!inside(x+Math.cos(th)*.004,y+Math.sin(th)*.004))bnd.push([x,y]);}
+  }
+}
+for(const p of bnd){if(nodes.every(n=>Math.hypot(n.u-p[0],n.v-p[1])>.038))nodes.push({u:p[0],v:p[1],edge:1})}
+let tries=0;while(nodes.length<300&&tries<40000){tries++;const u=R(),v=R();if(!inside(u,v))continue;
+  if(nodes.every(n=>Math.hypot(n.u-u,n.v-v)>.042))nodes.push({u,v,edge:0})}
+nodes.forEach(n=>{[n.x,n.y]=toPx(n.u,n.v);n.ph=R()*6.28;n.w=.6+R()*.8;n.r=n.edge?1.6:1.3+R()*1.4;n.glow=0;
+  n.d=Math.hypot(n.u-.5,n.v-.48)})
+const maxd=Math.max(...nodes.map(n=>n.d));
+// edges: k nearest with midpoint inside
+const edges=[],adj=nodes.map(()=>[]),key=new Set();
+nodes.forEach((a,i)=>{const near=nodes.map((b,j)=>[Math.hypot(a.u-b.u,a.v-b.v),j]).filter(q=>q[1]!==i).sort((p,q)=>p[0]-q[0]).slice(0,4);
+  for(const [d,j] of near){if(d>.11)continue;const b=nodes[j];
+    const ok=[.25,.5,.75].every(t=>inside(a.u+(b.u-a.u)*t,a.v+(b.v-a.v)*t)||(a.edge&&b.edge));
+    if(!ok)continue;const k=i<j?i+'-'+j:j+'-'+i;if(key.has(k))continue;key.add(k);edges.push([i,j]);adj[i].push(j);adj[j].push(i)}});
+// outer "internet" lines: from boundary nodes out to frame / down to the card
+const outer=[];const bIdx=nodes.map((n,i)=>n.edge?i:-1).filter(i=>i>=0);
+for(let k=0;k<26;k++){const i=bIdx[Math.floor(R()*bIdx.length)],n=nodes[i];
+  const ang=Math.atan2(n.y-360,n.x-540);const len=380+R()*520;
+  const pts=[[n.x,n.y]];let x=n.x,y=n.y,a=ang;
+  for(let s=0;s<3;s++){a+= (R()-.5)*.6;const l=len/3;x+=Math.cos(a)*l;y+=Math.sin(a)*l;pts.push([x,y])}
+  outer.push({i,pts,delay:R()*.5,per:2.2+R()*2.5,off:R()})}
+// links from brain base down into the card
+const downs=[];for(let k=0;k<7;k++){
+  const cands=nodes.map((n,i)=>[n,i]).filter(([n])=>n.edge&&n.v>.6&&n.v<.86);const [n,i]=cands[Math.floor(R()*cands.length)];
+  const tx=160+R()*760;downs.push({i,pts:[[n.x,n.y],[n.x+(tx-n.x)*.4,n.y+70+R()*40],[tx,640]],per:1.6+R()*1.4,off:R()})}
+// pulses along random walks in the brain
+const pulses=[];for(let k=0;k<64;k++){let i=Math.floor(R()*nodes.length),path=[i];
+  for(let s=0;s<10;s++){const nb=adj[i].filter(j=>!path.includes(j));if(!nb.length)break;i=nb[Math.floor(R()*nb.length)];path.push(i)}
+  if(path.length>3)pulses.push({path,per:1.4+R()*1.8,off:R(),col:R()<.28?'224,177,58':'15,185,143'})}
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=t=>1-Math.pow(1-clamp(t),3);
+function along(pts,f){ // point at fraction f of polyline
+  const L=[];let tot=0;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(l);tot+=l}
+  let d=f*tot;for(let i=0;i<L.length;i++){if(d<=L[i]){const t=d/L[i];return [pts[i][0]+(pts[i+1][0]-pts[i][0])*t,pts[i][1]+(pts[i+1][1]-pts[i][1])*t]}d-=L[i]}return pts[pts.length-1]}
+function polyPart(pts,f){const out=[pts[0]];const L=[];let tot=0;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(l);tot+=l}
+  let d=f*tot;for(let i=0;i<L.length;i++){if(d>=L[i]){out.push(pts[i+1]);d-=L[i]}else{const t=d/L[i];out.push([pts[i][0]+(pts[i+1][0]-pts[i][0])*t,pts[i][1]+(pts[i+1][1]-pts[i][1])*t]);break}}return out}
+function dot(x,y,r,col,a){const gr=g.createRadialGradient(x,y,0,x,y,r*5);gr.addColorStop(0,`rgba(${col},${a})`);gr.addColorStop(1,`rgba(${col},0)`);
+  g.fillStyle=gr;g.beginPath();g.arc(x,y,r*5,0,7);g.fill();g.fillStyle=`rgba(255,255,255,${a})`;g.beginPath();g.arc(x,y,r*.7,0,7);g.fill()}
+const $=id=>document.getElementById(id);
+function fade(el,t,t0,dur=.6,dy=24){const p=ease((t-t0)/dur);el.style.opacity=p;el.style.transform=`translateY(${(1-p)*dy}px)`}
+window.renderAt=function(t){
+  g.clearRect(0,0,W,H);
+  const breathe=1+.012*Math.sin(t*1.3);
+  const P=nodes.map(n=>{const x=540+(n.x-540)*breathe+Math.sin(t*n.w+n.ph)*1.6,y=360+(n.y-360)*breathe+Math.cos(t*n.w*.9+n.ph)*1.6;return [x,y]});
+  const appear=n=>clamp((t-.15-(n.d/maxd)*1.1)/.5);
+  // outer lines
+  g.lineWidth=.8;
+  for(const o of outer){const p=clamp((t-1.0-o.delay)/1.2);if(p<=0)continue;const pts=o.pts.slice();pts[0]=P[o.i];
+    const part=polyPart(pts,ease(p));g.strokeStyle='rgba(15,185,143,0.16)';g.beginPath();part.forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.stroke();
+    if(t>2.2){const f=1-(((t/o.per)+o.off)%1);const [x,y]=along(pts,f);dot(x,y,1.3,'15,185,143',.55*clamp((t-2.2)/.5))}}
+  for(const o of downs){const p=clamp((t-1.5)/0.9);if(p<=0)continue;const pts=o.pts.slice();pts[0]=P[o.i];
+    const part=polyPart(pts,ease(p));g.strokeStyle='rgba(224,177,58,0.22)';g.beginPath();part.forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.stroke();
+    if(t>2.4){const f=((t/o.per)+o.off)%1;const [x,y]=along(pts,f);dot(x,y,1.4,'224,177,58',.8*clamp((t-2.4)/.5))}}
+  // brain edges
+  g.lineWidth=.9;
+  for(const [i,j] of edges){const a=Math.min(appear(nodes[i]),appear(nodes[j]));if(a<=0)continue;
+    const [x1,y1]=P[i],[x2,y2]=P[j];const both=nodes[i].edge&&nodes[j].edge;
+    g.strokeStyle=`rgba(${both?'120,230,200':'15,185,143'},${(both?.55:.3)*a})`;g.beginPath();g.moveTo(x1,y1);g.lineTo(x1+(x2-x1)*ease(a),y1+(y2-y1)*ease(a));g.stroke()}
+  // pulses
+  nodes.forEach(n=>n.glow*=0);
+  if(t>1.6)for(const p of pulses){const vis=clamp((t-1.6)/.6);const f=((t/p.per)+p.off)%1;const pts=p.path.map(i=>P[i]);
+    const seg=f*(p.path.length-1),k=Math.floor(seg);nodes[p.path[k]].glow=Math.max(nodes[p.path[k]].glow,1-(seg-k));
+    // trail
+    g.lineWidth=1.6;const tail=Math.max(0,f-.08);const tp=[];for(let s=0;s<=8;s++)tp.push(along(pts,tail+(f-tail)*s/8));
+    const gr=g.createLinearGradient(tp[0][0],tp[0][1],tp[8][0],tp[8][1]);gr.addColorStop(0,`rgba(${p.col},0)`);gr.addColorStop(1,`rgba(${p.col},${.9*vis})`);
+    g.strokeStyle=gr;g.beginPath();tp.forEach(([x,y],q)=>q?g.lineTo(x,y):g.moveTo(x,y));g.stroke();
+    const [x,y]=along(pts,f);dot(x,y,1.7,p.col,.95*vis)}
+  // nodes
+  nodes.forEach((n,i)=>{const a=appear(n);if(a<=0)return;const [x,y]=P[i];
+    if(n.glow>.05)dot(x,y,n.r*1.3,'15,185,143',.7*n.glow*a);
+    g.fillStyle=`rgba(${n.edge?'190,255,235':'120,230,200'},${(.55+.45*n.glow)*a})`;g.beginPath();g.arc(x,y,n.r*(.6+.4*ease(a)),0,7);g.fill()});
+  fade($('eyebrow'),t,.2,.6,12);fade($('card'),t,1.7,.7,30);fade($('head'),t,2.3,.7,24);fade($('foot'),t,2.8,.6,12);
+};
+window.renderAt(0);
+</script></body></html>
