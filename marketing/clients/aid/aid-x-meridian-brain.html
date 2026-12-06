@@ -9,7 +9,7 @@ canvas{position:absolute;inset:0}
 .layer{position:absolute;left:0;right:0;display:flex;justify-content:center;text-align:center}
 .line{position:absolute;left:0;right:0;top:0;height:10px;background:linear-gradient(90deg,var(--teal),var(--gold))}
 #eyebrow{top:92px;font-family:Montserrat;font-weight:600;font-size:22px;letter-spacing:.38em;color:var(--gold)}
-#card{top:640px}
+#card{top:660px}
 .card{width:920px;height:230px;background:#fff;border-radius:32px;display:flex;align-items:center;justify-content:center;gap:44px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(15,185,143,.25)}
 .card .aid{height:150px}
 .card .x{font-family:Montserrat;font-weight:500;font-size:46px;color:#9aa8a3}
@@ -21,7 +21,7 @@ canvas{position:absolute;inset:0}
 .m .name{font-family:Montserrat;font-weight:700;font-size:41px;letter-spacing:.04em;color:var(--dark)}
 .m .sub{display:flex;align-items:center;gap:13px;font-family:Montserrat;font-weight:600;font-size:15px;letter-spacing:.42em;color:#2b4a40}
 .m .sub i{flex:1;min-width:12px;height:3px;background:var(--teal)}
-#head{top:935px;font-family:Montserrat;font-weight:700;font-size:62px;line-height:1.15}
+#head{top:950px;font-family:Montserrat;font-weight:700;font-size:62px;line-height:1.15}
 #head span{color:var(--teal)}
 #foot{top:1236px;font-size:24px;color:#a9c2b9}
 </style></head><body>
@@ -38,93 +38,124 @@ canvas{position:absolute;inset:0}
  <div class="layer" id="foot">Built in Nassau. For Bahamian business.</div>
 </div>
 <script>
-// deterministic RNG
-let seed=7;const R=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+let seed=11;const R=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
 const W=1080,H=1350,cv=document.getElementById('c'),g=cv.getContext('2d');g.scale(2,2);
-// brain silhouette (side view, facing left) as union of ellipses in unit space
 const E=[[.50,.40,.45,.33],[.20,.50,.19,.24],[.80,.44,.19,.27],[.48,.60,.30,.15],[.77,.70,.175,.125],[.60,.82,.055,.11]];
 const inside=(x,y)=>E.some(([cx,cy,rx,ry])=>((x-cx)/rx)**2+((y-cy)/ry)**2<=1);
-const S=470,OX=540-0.5*S,OY=360-0.52*S; // centre of brain ~ (540,360)
-const toPx=(u,v)=>[OX+u*S,OY+v*S];
-// boundary points
-const nodes=[];
-const bnd=[];
-for(let a=0;a<720;a++){ // march rays from several centres
-  for(const [cx,cy] of [[.5,.45],[.78,.72],[.60,.84]]){
-    const th=a/720*Math.PI*2;let r=0;while(r<.7&&inside(cx+Math.cos(th)*r,cy+Math.sin(th)*r))r+=.002;
-    if(r>.01&&r<.7){const x=cx+Math.cos(th)*r,y=cy+Math.sin(th)*r;
-      // keep only true outer boundary: point just outside must be outside all
-      if(!inside(x+Math.cos(th)*.004,y+Math.sin(th)*.004))bnd.push([x,y]);}
-  }
-}
-for(const p of bnd){if(nodes.every(n=>Math.hypot(n.u-p[0],n.v-p[1])>.038))nodes.push({u:p[0],v:p[1],edge:1})}
-let tries=0;while(nodes.length<300&&tries<40000){tries++;const u=R(),v=R();if(!inside(u,v))continue;
-  if(nodes.every(n=>Math.hypot(n.u-u,n.v-v)>.042))nodes.push({u,v,edge:0})}
-nodes.forEach(n=>{[n.x,n.y]=toPx(n.u,n.v);n.ph=R()*6.28;n.w=.6+R()*.8;n.r=n.edge?1.6:1.3+R()*1.4;n.glow=0;
-  n.d=Math.hypot(n.u-.5,n.v-.48)})
-const maxd=Math.max(...nodes.map(n=>n.d));
-// edges: k nearest with midpoint inside
-const edges=[],adj=nodes.map(()=>[]),key=new Set();
-nodes.forEach((a,i)=>{const near=nodes.map((b,j)=>[Math.hypot(a.u-b.u,a.v-b.v),j]).filter(q=>q[1]!==i).sort((p,q)=>p[0]-q[0]).slice(0,4);
-  for(const [d,j] of near){if(d>.11)continue;const b=nodes[j];
-    const ok=[.25,.5,.75].every(t=>inside(a.u+(b.u-a.u)*t,a.v+(b.v-a.v)*t)||(a.edge&&b.edge));
-    if(!ok)continue;const k=i<j?i+'-'+j:j+'-'+i;if(key.has(k))continue;key.add(k);edges.push([i,j]);adj[i].push(j);adj[j].push(i)}});
-// outer "internet" lines: from boundary nodes out to frame / down to the card
-const outer=[];const bIdx=nodes.map((n,i)=>n.edge?i:-1).filter(i=>i>=0);
-for(let k=0;k<26;k++){const i=bIdx[Math.floor(R()*bIdx.length)],n=nodes[i];
-  const ang=Math.atan2(n.y-360,n.x-540);const len=380+R()*520;
-  const pts=[[n.x,n.y]];let x=n.x,y=n.y,a=ang;
-  for(let s=0;s<3;s++){a+= (R()-.5)*.6;const l=len/3;x+=Math.cos(a)*l;y+=Math.sin(a)*l;pts.push([x,y])}
-  outer.push({i,pts,delay:R()*.5,per:2.2+R()*2.5,off:R()})}
-// links from brain base down into the card
-const downs=[];for(let k=0;k<7;k++){
-  const cands=nodes.map((n,i)=>[n,i]).filter(([n])=>n.edge&&n.v>.6&&n.v<.86);const [n,i]=cands[Math.floor(R()*cands.length)];
-  const tx=160+R()*760;downs.push({i,pts:[[n.x,n.y],[n.x+(tx-n.x)*.4,n.y+70+R()*40],[tx,640]],per:1.6+R()*1.4,off:R()})}
-// pulses along random walks in the brain
-const pulses=[];for(let k=0;k<64;k++){let i=Math.floor(R()*nodes.length),path=[i];
-  for(let s=0;s<10;s++){const nb=adj[i].filter(j=>!path.includes(j));if(!nb.length)break;i=nb[Math.floor(R()*nb.length)];path.push(i)}
-  if(path.length>3)pulses.push({path,per:1.4+R()*1.8,off:R(),col:R()<.28?'224,177,58':'15,185,143'})}
+const S=500,CX=540,CY=370,OX=CX-0.52*S,OY=CY-0.5*S,toPx=(u,v)=>[OX+u*S,OY+v*S];
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=t=>1-Math.pow(1-clamp(t),3);
-function along(pts,f){ // point at fraction f of polyline
-  const L=[];let tot=0;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(l);tot+=l}
-  let d=f*tot;for(let i=0;i<L.length;i++){if(d<=L[i]){const t=d/L[i];return [pts[i][0]+(pts[i+1][0]-pts[i][0])*t,pts[i][1]+(pts[i+1][1]-pts[i][1])*t]}d-=L[i]}return pts[pts.length-1]}
+// --- outline (ordered) via rays from centres, keep outermost
+const nodes=[],bnd=[];
+for(let a=0;a<900;a++)for(const [cx,cy] of [[.5,.45],[.78,.72],[.60,.84]]){
+  const th=a/900*Math.PI*2;let r=0;while(r<.7&&inside(cx+Math.cos(th)*r,cy+Math.sin(th)*r))r+=.002;
+  if(r>.01&&r<.7){const x=cx+Math.cos(th)*r,y=cy+Math.sin(th)*r;if(!inside(x+Math.cos(th)*.004,y+Math.sin(th)*.004))bnd.push([x,y])}}
+const add=(u,v,type)=>{if(nodes.every(n=>Math.hypot(n.u-u,n.v-v)>(type=='fold'?.032:.05))){nodes.push({u,v,type});return true}return false};
+for(const p of bnd){if(nodes.every(n=>Math.hypot(n.u-p[0],n.v-p[1])>.055))nodes.push({u:p[0],v:p[1],type:'edge'})}
+// --- folds (gyri / sulci) as smooth curves
+const folds=[
+ [[.16,.60],[.30,.57],[.44,.55],[.56,.52],[.66,.47]],      // lateral fissure
+ [[.53,.10],[.50,.22],[.47,.34],[.45,.46]],                // central sulcus
+ [[.20,.34],[.27,.24],[.36,.19],[.42,.26]],
+ [[.26,.46],[.33,.38],[.40,.40],[.38,.49]],
+ [[.60,.13],[.63,.24],[.59,.35],[.56,.44]],
+ [[.70,.18],[.77,.28],[.75,.40],[.70,.50]],
+ [[.84,.28],[.90,.40],[.86,.52]],
+ [[.28,.67],[.40,.65],[.52,.66],[.62,.62]],                // temporal
+ [[.65,.68],[.75,.66],[.86,.64],[.92,.60]],                // cerebellum folds
+ [[.66,.75],[.77,.75],[.88,.72]],
+ [[.68,.81],[.78,.81],[.85,.79]]];
+const foldIdx=folds.map(f=>{const ids=[];const pts=[];for(let i=0;i<f.length-1;i++)for(let s=0;s<4;s++){const t=s/4;pts.push([f[i][0]+(f[i+1][0]-f[i][0])*t,f[i][1]+(f[i+1][1]-f[i][1])*t])}pts.push(f[f.length-1]);
+  for(const [u,v] of pts){if(!inside(u,v))continue;const j=nodes.findIndex(n=>Math.hypot(n.u-u,n.v-v)<.032);if(j>=0){if(ids[ids.length-1]!==j)ids.push(j)}else{nodes.push({u,v,type:'fold'});ids.push(nodes.length-1)}}return ids});
+let tries=0;while(nodes.length<190&&tries<60000){tries++;const u=R(),v=R();if(inside(u,v))add(u,v,'in')}
+nodes.forEach(n=>{[n.x,n.y]=toPx(n.u,n.v);n.ph=R()*6.28;n.w=.5+R()*.7;n.glow=0;n.d=Math.hypot(n.u-.5,n.v-.45);n.r=n.type=='in'?1.6+R()*1.2:2.2})
+const maxd=Math.max(...nodes.map(n=>n.d));
+// --- Delaunay (Bowyer-Watson)
+function delaunay(pts){const big=[[-1e4,-1e4],[1e4,-1e4],[0,1e4]];const P=pts.concat(big),n=pts.length;let tris=[[n,n+1,n+2]];
+ const cc=t=>{const [a,b,c]=t.map(i=>P[i]);const d=2*(a[0]*(b[1]-c[1])+b[0]*(c[1]-a[1])+c[0]*(a[1]-b[1]));
+  const ux=((a[0]**2+a[1]**2)*(b[1]-c[1])+(b[0]**2+b[1]**2)*(c[1]-a[1])+(c[0]**2+c[1]**2)*(a[1]-b[1]))/d;
+  const uy=((a[0]**2+a[1]**2)*(c[0]-b[0])+(b[0]**2+b[1]**2)*(a[0]-c[0])+(c[0]**2+c[1]**2)*(b[0]-a[0]))/d;return [ux,uy,(a[0]-ux)**2+(a[1]-uy)**2]};
+ for(let i=0;i<n;i++){const p=P[i];const bad=[],keep=[];for(const t of tris){const [x,y,r2]=cc(t);((p[0]-x)**2+(p[1]-y)**2<r2?bad:keep).push(t)}
+  const cnt={};for(const t of bad)for(const [a,b] of [[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]]){const k=a<b?a+','+b:b+','+a;cnt[k]=(cnt[k]||0)+1}
+  tris=keep;for(const k in cnt)if(cnt[k]==1){const [a,b]=k.split(',').map(Number);tris.push([a,b,i])}}
+ return tris.filter(t=>t.every(i=>i<n))}
+const ok=(a,b)=>[.2,.4,.5,.6,.8].every(t=>inside(a.u+(b.u-a.u)*t,a.v+(b.v-a.v)*t)||(a.type=='edge'&&b.type=='edge'&&Math.hypot(a.u-b.u,a.v-b.v)<.08));
+const tris=delaunay(nodes.map(n=>[n.u,n.v])).filter(([a,b,c])=>{const A=nodes[a],B=nodes[b],C=nodes[c];
+  return inside((A.u+B.u+C.u)/3,(A.v+B.v+C.v)/3)&&ok(A,B)&&ok(B,C)&&ok(C,A)&&Math.max(Math.hypot(A.u-B.u,A.v-B.v),Math.hypot(B.u-C.u,B.v-C.v),Math.hypot(C.u-A.u,C.v-A.v))<.17});
+tris.forEach(t=>{t.shade=R();t.ph=R()*6.28;const c=t.map(i=>nodes[i]);t.d=Math.min(...c.map(n=>n.d));t.v=(c[0].v+c[1].v+c[2].v)/3});
+const edgeSet=new Map(),adj=nodes.map(()=>[]);
+for(const t of tris)for(const [a,b] of [[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]]){const k=a<b?a+','+b:b+','+a;if(!edgeSet.has(k)){edgeSet.set(k,[a,b]);adj[a].push(b);adj[b].push(a)}}
+const edges=[...edgeSet.values()];
+// outline order: greedy chain through boundary nodes starting at the leftmost
+const outline=(()=>{const ids=nodes.map((n,i)=>n.type=='edge'?i:-1).filter(i=>i>=0);let cur=ids.reduce((a,b)=>nodes[a].u<nodes[b].u?a:b);
+  const left=new Set(ids);left.delete(cur);const ord=[cur];
+  // go clockwise first: pick neighbour above
+  while(left.size){let best=-1,bd=9;for(const j of left){const d=Math.hypot(nodes[j].u-nodes[cur].u,nodes[j].v-nodes[cur].v)+(ord.length==1&&nodes[j].v>nodes[cur].v?1:0);if(d<bd){bd=d;best=j}}
+    if(bd>.16)break;ord.push(best);left.delete(best);cur=best}return ord})();
+// --- background network lines + particles
+const outer=[];const bIdx=nodes.map((n,i)=>n.type=='edge'?i:-1).filter(i=>i>=0);
+for(let k=0;k<24;k++){const i=bIdx[Math.floor(R()*bIdx.length)],n=nodes[i];const ang=Math.atan2(n.y-CY,n.x-CX);const len=380+R()*520;
+  const pts=[[n.x,n.y]];let x=n.x,y=n.y,a=ang;for(let s=0;s<3;s++){a+=(R()-.5)*.6;x+=Math.cos(a)*len/3;y+=Math.sin(a)*len/3;pts.push([x,y])}
+  outer.push({i,pts,delay:R()*.5,per:2.2+R()*2.5,off:R()})}
+const downs=[];{const c=nodes.map((n,i)=>[n,i]).filter(([n])=>n.type=='edge'&&n.v>.6&&n.v<.9);for(let k=0;k<7;k++){const [n,i]=c[Math.floor(R()*c.length)];const tx=160+R()*760;
+  downs.push({i,pts:[[n.x,n.y],[n.x+(tx-n.x)*.4,n.y+60+R()*30],[tx,650]],per:1.6+R()*1.4,off:R()})}}
+const parts=[];for(let k=0;k<70;k++){const near=R()<.6;const n=nodes[bIdx[Math.floor(R()*bIdx.length)]];
+  parts.push({x:near?n.x+(R()-.5)*60:R()*W,y:near?n.y+(R()-.5)*60:R()*640,vx:6+R()*14,vy:8+R()*22,life:3+R()*4,off:R(),r:.8+R()*1.6})}
+const pulses=[];for(let k=0;k<46;k++){let i=Math.floor(R()*nodes.length),path=[i];for(let s=0;s<9;s++){const nb=adj[i].filter(j=>!path.includes(j));if(!nb.length)break;i=nb[Math.floor(R()*nb.length)];path.push(i)}
+  if(path.length>3)pulses.push({path,per:1.5+R()*1.8,off:R(),col:R()<.3?'224,177,58':'60,230,200'})}
+function along(pts,f){const L=[];let tot=0;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(l);tot+=l}
+  let d=f*tot;for(let i=0;i<L.length;i++){if(d<=L[i]){const t=L[i]?d/L[i]:0;return [pts[i][0]+(pts[i+1][0]-pts[i][0])*t,pts[i][1]+(pts[i+1][1]-pts[i][1])*t]}d-=L[i]}return pts[pts.length-1]}
 function polyPart(pts,f){const out=[pts[0]];const L=[];let tot=0;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(l);tot+=l}
   let d=f*tot;for(let i=0;i<L.length;i++){if(d>=L[i]){out.push(pts[i+1]);d-=L[i]}else{const t=d/L[i];out.push([pts[i][0]+(pts[i+1][0]-pts[i][0])*t,pts[i][1]+(pts[i+1][1]-pts[i][1])*t]);break}}return out}
 function dot(x,y,r,col,a){const gr=g.createRadialGradient(x,y,0,x,y,r*5);gr.addColorStop(0,`rgba(${col},${a})`);gr.addColorStop(1,`rgba(${col},0)`);
-  g.fillStyle=gr;g.beginPath();g.arc(x,y,r*5,0,7);g.fill();g.fillStyle=`rgba(255,255,255,${a})`;g.beginPath();g.arc(x,y,r*.7,0,7);g.fill()}
+  g.fillStyle=gr;g.beginPath();g.arc(x,y,r*5,0,7);g.fill();g.fillStyle=`rgba(230,255,248,${a})`;g.beginPath();g.arc(x,y,r*.7,0,7);g.fill()}
 const $=id=>document.getElementById(id);
 function fade(el,t,t0,dur=.6,dy=24){const p=ease((t-t0)/dur);el.style.opacity=p;el.style.transform=`translateY(${(1-p)*dy}px)`}
+const poly=(pts)=>{g.beginPath();pts.forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y))};
 window.renderAt=function(t){
   g.clearRect(0,0,W,H);
-  const breathe=1+.012*Math.sin(t*1.3);
-  const P=nodes.map(n=>{const x=540+(n.x-540)*breathe+Math.sin(t*n.w+n.ph)*1.6,y=360+(n.y-360)*breathe+Math.cos(t*n.w*.9+n.ph)*1.6;return [x,y]});
-  const appear=n=>clamp((t-.15-(n.d/maxd)*1.1)/.5);
-  // outer lines
+  // light from above
+  const lg=g.createRadialGradient(CX,CY-260,0,CX,CY-260,520);lg.addColorStop(0,`rgba(15,185,143,${.22*clamp(t/1.2)})`);lg.addColorStop(1,'rgba(15,185,143,0)');g.fillStyle=lg;g.fillRect(0,0,W,H);
+  const br=1+.01*Math.sin(t*1.2);
+  const P=nodes.map(n=>[CX+(n.x-CX)*br+Math.sin(t*n.w+n.ph)*1.3,CY+(n.y-CY)*br+Math.cos(t*n.w*.9+n.ph)*1.3]);
+  const ap=d=>clamp((t-.15-(d/maxd)*1.1)/.55);
+  // background lines
   g.lineWidth=.8;
   for(const o of outer){const p=clamp((t-1.0-o.delay)/1.2);if(p<=0)continue;const pts=o.pts.slice();pts[0]=P[o.i];
-    const part=polyPart(pts,ease(p));g.strokeStyle='rgba(15,185,143,0.16)';g.beginPath();part.forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.stroke();
-    if(t>2.2){const f=1-(((t/o.per)+o.off)%1);const [x,y]=along(pts,f);dot(x,y,1.3,'15,185,143',.55*clamp((t-2.2)/.5))}}
-  for(const o of downs){const p=clamp((t-1.5)/0.9);if(p<=0)continue;const pts=o.pts.slice();pts[0]=P[o.i];
-    const part=polyPart(pts,ease(p));g.strokeStyle='rgba(224,177,58,0.22)';g.beginPath();part.forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.stroke();
-    if(t>2.4){const f=((t/o.per)+o.off)%1;const [x,y]=along(pts,f);dot(x,y,1.4,'224,177,58',.8*clamp((t-2.4)/.5))}}
-  // brain edges
-  g.lineWidth=.9;
-  for(const [i,j] of edges){const a=Math.min(appear(nodes[i]),appear(nodes[j]));if(a<=0)continue;
-    const [x1,y1]=P[i],[x2,y2]=P[j];const both=nodes[i].edge&&nodes[j].edge;
-    g.strokeStyle=`rgba(${both?'120,230,200':'15,185,143'},${(both?.55:.3)*a})`;g.beginPath();g.moveTo(x1,y1);g.lineTo(x1+(x2-x1)*ease(a),y1+(y2-y1)*ease(a));g.stroke()}
+    g.strokeStyle='rgba(15,185,143,0.15)';poly(polyPart(pts,ease(p)));g.stroke();
+    if(t>2.2){const [x,y]=along(pts,1-(((t/o.per)+o.off)%1));dot(x,y,1.2,'15,185,143',.5*clamp((t-2.2)/.5))}}
+  for(const o of downs){const p=clamp((t-1.5)/.9);if(p<=0)continue;const pts=o.pts.slice();pts[0]=P[o.i];
+    g.strokeStyle='rgba(224,177,58,0.22)';poly(polyPart(pts,ease(p)));g.stroke();
+    if(t>2.4){const [x,y]=along(pts,((t/o.per)+o.off)%1);dot(x,y,1.4,'224,177,58',.8*clamp((t-2.4)/.5))}}
+  // facets
+  for(const tr of tris){const a=ap(tr.d);if(a<=0)continue;const pts=tr.map(i=>P[i]);
+    const light=.03+.11*tr.shade*(1.2-tr.v)+.04*Math.sin(t*1.1+tr.ph)*.5+.02;
+    g.fillStyle=`rgba(40,200,170,${clamp(light)*ease(a)})`;poly(pts);g.closePath();g.fill()}
+  g.save();g.shadowColor='rgba(60,230,200,.9)';g.shadowBlur=6;
+  // mesh lines
+  g.lineWidth=.8;
+  for(const [i,j] of edges){const a=Math.min(ap(nodes[i].d),ap(nodes[j].d));if(a<=0)continue;const [x1,y1]=P[i],[x2,y2]=P[j];
+    g.strokeStyle=`rgba(130,240,215,${.42*a})`;g.beginPath();g.moveTo(x1,y1);g.lineTo(x1+(x2-x1)*ease(a),y1+(y2-y1)*ease(a));g.stroke()}
+  // folds (brighter, thicker)
+  const fp=clamp((t-.9)/1.0);
+  if(fp>0){g.lineWidth=2;g.strokeStyle=`rgba(170,255,235,${.8*fp})`;for(const f of foldIdx){if(f.length<2)continue;poly(polyPart(f.map(i=>P[i]),ease(fp)));g.stroke()}}
+  // outline
+  const op=clamp((t-.5)/1.1);
+  if(op>0){const ord=outline.map(i=>P[i]);ord.push(ord[0]);g.lineWidth=2.2;g.strokeStyle=`rgba(170,255,235,${.85})`;poly(polyPart(ord,ease(op)));g.stroke()}
+  g.restore();
   // pulses
-  nodes.forEach(n=>n.glow*=0);
-  if(t>1.6)for(const p of pulses){const vis=clamp((t-1.6)/.6);const f=((t/p.per)+p.off)%1;const pts=p.path.map(i=>P[i]);
+  nodes.forEach(n=>n.glow=0);
+  if(t>1.8)for(const p of pulses){const vis=clamp((t-1.8)/.6);const f=((t/p.per)+p.off)%1;const pts=p.path.map(i=>P[i]);
     const seg=f*(p.path.length-1),k=Math.floor(seg);nodes[p.path[k]].glow=Math.max(nodes[p.path[k]].glow,1-(seg-k));
-    // trail
-    g.lineWidth=1.6;const tail=Math.max(0,f-.08);const tp=[];for(let s=0;s<=8;s++)tp.push(along(pts,tail+(f-tail)*s/8));
+    g.lineWidth=1.8;const tail=Math.max(0,f-.09);const tp=[];for(let s=0;s<=8;s++)tp.push(along(pts,tail+(f-tail)*s/8));
     const gr=g.createLinearGradient(tp[0][0],tp[0][1],tp[8][0],tp[8][1]);gr.addColorStop(0,`rgba(${p.col},0)`);gr.addColorStop(1,`rgba(${p.col},${.9*vis})`);
-    g.strokeStyle=gr;g.beginPath();tp.forEach(([x,y],q)=>q?g.lineTo(x,y):g.moveTo(x,y));g.stroke();
-    const [x,y]=along(pts,f);dot(x,y,1.7,p.col,.95*vis)}
+    g.strokeStyle=gr;poly(tp);g.stroke();const [x,y]=along(pts,f);dot(x,y,1.8,p.col,.95*vis)}
   // nodes
-  nodes.forEach((n,i)=>{const a=appear(n);if(a<=0)return;const [x,y]=P[i];
-    if(n.glow>.05)dot(x,y,n.r*1.3,'15,185,143',.7*n.glow*a);
-    g.fillStyle=`rgba(${n.edge?'190,255,235':'120,230,200'},${(.55+.45*n.glow)*a})`;g.beginPath();g.arc(x,y,n.r*(.6+.4*ease(a)),0,7);g.fill()});
+  nodes.forEach((n,i)=>{const a=ap(n.d);if(a<=0)return;const [x,y]=P[i];
+    dot(x,y,n.r*(.8+.6*n.glow),'60,230,200',(.35+.6*n.glow)*a)});
+  // drifting particles
+  const pv=clamp((t-1.2)/1);
+  if(pv>0)for(const q of parts){const age=((t/q.life)+q.off)%1;const x=q.x+q.vx*age*q.life,y=q.y+q.vy*age*q.life;const a=Math.sin(age*Math.PI)*pv*.8;
+    g.fillStyle=`rgba(120,240,215,${a})`;g.beginPath();g.arc(x,y,q.r,0,7);g.fill()}
   fade($('eyebrow'),t,.2,.6,12);fade($('card'),t,1.7,.7,30);fade($('head'),t,2.3,.7,24);fade($('foot'),t,2.8,.6,12);
 };
 window.renderAt(0);
