@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Montserrat:wght@500;600;700&display=swap">
+<style>
+:root{--dark:#0a1d18;--teal:#0fb98f;--gold:#e0b13a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#ddd;font-family:'DM Sans',sans-serif}
+.m{display:flex;align-items:center;gap:var(--g)}
+.m .tile{width:var(--t);height:var(--t);border-radius:calc(var(--t)*.28);background:#0a1612;display:flex;align-items:center;justify-content:center;border:2px solid rgba(224,177,58,.3)}
+.m .tile img{height:82%}
+.m .rule{width:calc(var(--t)*.04);height:calc(var(--t)*.8);border-radius:4px;background:linear-gradient(#e0b13a,#b98a1f)}
+.m .w{display:flex;flex-direction:column;gap:calc(var(--t)*.11);line-height:1}
+.m .name{font-family:Montserrat;font-weight:700;font-size:calc(var(--t)*.43);letter-spacing:.04em;color:var(--dark)}
+.m .sub{display:flex;align-items:center;gap:calc(var(--t)*.14);font-family:Montserrat;font-weight:600;font-size:calc(var(--t)*.16);letter-spacing:.42em;color:#2b4a40}
+.m .sub i{flex:1;min-width:12px;height:3px;background:var(--teal)}
+.x{font-family:Montserrat;font-weight:500;color:#9aa8a3}
+/* lockup */
+#lockup{width:1800px;height:600px;background:#fff;display:flex;align-items:center;justify-content:center;gap:90px}
+#lockup .aid{height:330px}
+#lockup .x{font-size:120px}
+#lockup .m{--t:200px;--g:34px}
+/* post */
+#post{width:1080px;height:1350px;background:var(--dark);position:relative;overflow:hidden;color:#fff;display:flex;flex-direction:column;align-items:center;padding:110px 80px 90px}
+#post .eyebrow{font-family:Montserrat;font-weight:600;font-size:22px;letter-spacing:.38em;color:var(--gold);text-transform:uppercase}
+#post .card{margin-top:60px;width:920px;background:#fff;border-radius:36px;padding:70px 60px;display:flex;flex-direction:column;align-items:center;gap:44px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+#post .card .aid{height:250px}
+#post .card .x{font-size:64px;line-height:1}
+#post .card .m{--t:120px;--g:22px}
+#post h1{margin-top:70px;font-family:Montserrat;font-weight:700;font-size:58px;line-height:1.15;text-align:center}
+#post h1 span{color:var(--teal)}
+#post .foot{margin-top:auto;font-size:24px;color:#a9c2b9;letter-spacing:.02em}
+#post .line{position:absolute;left:0;right:0;top:0;height:10px;background:linear-gradient(90deg,var(--teal),var(--gold))}
+</style></head><body>
+<div id="lockup">
+ <img class="aid" src="aid-logo-transparent.png">
+ <span class="x">×</span>
+ <div class="m"><span class="tile"><img src="logo-compass.png"></span><span class="rule"></span><span class="w"><span class="name">MERIDIAN</span><span class="sub"><i></i>AI SOLUTIONS<i></i></span></span></div>
+</div>
+<div id="post"><div class="line"></div>
+ <div class="eyebrow">New partnership</div>
+ <div class="card">
+  <img class="aid" src="aid-logo-transparent.png">
+  <span class="x">×</span>
+  <div class="m"><span class="tile"><img src="logo-compass.png"></span><span class="rule"></span><span class="w"><span class="name">MERIDIAN</span><span class="sub"><i></i>AI SOLUTIONS<i></i></span></span></div>
+ </div>
+ <h1>AID is now powered by<br><span>Meridian AI.</span></h1>
+ <div class="foot">Built in Nassau. For Bahamian business.</div>
+</div>
+</body></html>
