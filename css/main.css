@@ -289,3 +289,9 @@
 @media (max-width:1000px){.notfound{padding:80px 0 100px}.notfound h1{font-size:40px}}
 .nav-cta{min-height:46px;padding:0 22px}
 .hero h1,.phero h1,.cta-band h2,.notfound h1{overflow-wrap:break-word}
+
+/* Shared Meridian Deck entrance. Keep it reachable on short mobile screens. */
+.links .deck-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;color:#05684f;white-space:nowrap}
+.links .deck-link::before{content:"";width:18px;height:18px;background:currentColor;mask:url("/assets/deck-account.svg") center/contain no-repeat}
+.links .deck-link:focus-visible,.flinks a:focus-visible{outline:3px solid var(--teal-d);outline-offset:4px}
+@media (max-width:1000px){nav.top.open .links{max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto;overscroll-behavior:contain}}
