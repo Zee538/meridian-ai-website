@@ -8,7 +8,7 @@
     legal: {examples: ['I’m opening a small business. Can I talk to someone?', 'I have a question about a lease.'], team: 'the intake team', next: 'Review the enquiry and complete intake before offering a consultation.'}
   };
   const controls = id => document.getElementById(id);
-  // The guided routes use the same approved wording for playback and the transcript.
+  // The guided routes use the same wording for playback and the transcript.
   const lines = {
     restaurant: 'Thanks for calling Meridian Kitchen. How can I help you today?',
     retail: 'Thanks for calling Meridian Retail. How can I help you today?',
@@ -205,6 +205,8 @@
       }
       form.hidden = call.stage === 'saved' || call.stage === 'review';
       controls('call-review').hidden = call.stage !== 'review';
+      // Showing the notes shortens the transcript, especially on a phone.
+      log.scrollTop = log.scrollHeight;
     }
     function showReview(answer = '') {
       call.stage = 'review';
