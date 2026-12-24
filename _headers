@@ -1,14 +1,11 @@
-/demo/*
-  X-Content-Type-Options: nosniff
-  X-Frame-Options: DENY
-  Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(self), geolocation=()
-
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/demo/*
+  Permissions-Policy: camera=(), microphone=(self), geolocation=()
 
 /admin/*
   X-Robots-Tag: noindex, nofollow
