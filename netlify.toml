@@ -3,3 +3,16 @@
 
 [functions]
   directory = "netlify/functions"
+
+# Retired public walkthrough. Client-specific URLs under /demo/ keep their own routes.
+[[redirects]]
+  from = "/demo/index.html"
+  to = "/contact/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/demo"
+  to = "/contact/"
+  status = 301
+  force = true
