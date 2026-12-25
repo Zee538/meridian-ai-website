@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en-BS">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FYP Builder’s Mall Demo | Meridian AI Solutions</title>
+  <meta name="description" content="Explore FYP Builder’s Mall customer service, product search and team follow-up in one working demo.">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#081f2c">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; frame-src https://fyp-builders-mall-demo.rinaristcyr3.chatgpt.site; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+  <link rel="canonical" href="https://meridian-aisolutions.com/demo/fyp/">
+  <link rel="icon" href="/assets/favicon-64.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Meridian AI Solutions">
+  <meta property="og:title" content="FYP Builder’s Mall | Interactive demo">
+  <meta property="og:description" content="Follow a customer enquiry from the first question through product search and staff follow-up.">
+  <meta property="og:url" content="https://meridian-aisolutions.com/demo/fyp/">
+  <meta property="og:image" content="https://meridian-aisolutions.com/assets/apple-touch-icon.png">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh;background:#f5f8f8;font:14px/1.4 system-ui,sans-serif;color:#142f3e}
+    header{background:#081f2c;color:white;display:flex;align-items:center;padding:0 clamp(12px,3vw,44px);gap:16px;min-height:46px}
+    .brand{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700;letter-spacing:.16em}
+    .brand img{display:block;width:26px;height:26px}
+    .project{border-left:1px solid #ffffff40;padding-left:16px;font-size:13px;font-weight:500}
+    .project b{color:#eed394;letter-spacing:.14em;text-transform:uppercase;font-size:10px;margin-left:8px}
+    button{background:none;border:0;cursor:pointer;color:inherit;display:flex;align-items:center;gap:7px;font:600 13px system-ui;min-height:44px;padding:0 4px;margin-left:auto}
+    button:hover{color:#83ecda}button:focus-visible{outline:2px solid #eed394;outline-offset:-2px}
+    button svg{width:16px;height:16px;stroke:#78d9c4;fill:none;stroke-width:1.8;stroke-linecap:round}
+    main{position:relative;min-height:0}
+    iframe{border:0;display:block;width:100%;height:100%;background:#fff}
+    #pending{position:absolute;inset:0;background:#f5f8f8;display:grid;place-content:center;text-align:center;padding:24px;gap:10px}
+    #pending strong{font-size:20px}#pending a{color:#086753;text-underline-offset:3px}
+    #pending img{margin:0 auto} [hidden]{display:none!important}
+    dialog{max-width:min(440px,92vw);width:100%;padding:22px;border:1px solid #c1d6d4;border-radius:12px;color:#142f3e}
+    dialog::backdrop{background:#07182580}dialog input{width:100%;padding:10px;font:inherit;font-size:16px;margin:10px 0}
+    dialog button{color:#086753}dialog button:hover{color:#142f3e}
+    @media(max-width:540px){header{gap:9px;min-height:44px}.brand{font-size:11px;gap:5px}.brand img{width:22px;height:22px}.project{padding-left:9px;font-size:12px}.project b{margin-left:3px}.long{display:none}button{font-size:12px;gap:4px} }
+    @media(max-width:340px){.brand span{display:none}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="/assets/favicon-64.png" alt=""><span>MERIDIAN</span></div>
+    <div class="project">FYP<span class="long"> Builder’s Mall</span> <b>Demo</b></div>
+    <button type="button" id="copy" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+      <span aria-live="polite">Copy link</span>
+    </button>
+  </header>
+  <main>
+    <div id="pending" role="status">
+      <img src="/assets/apple-touch-icon.png" width="56" height="56" alt="">
+      <strong>Opening FYP Builder’s Mall…</strong>
+      <a id="retry" href="/demo/fyp/" hidden>Taking a while? Try again</a>
+      <noscript>Turn on JavaScript to use the interactive demo.</noscript>
+    </div>
+  </main>
+  <dialog aria-labelledby="link-label">
+    <label id="link-label" for="address">Copy this Meridian demo link</label>
+    <input type="url" id="address" readonly>
+    <button type="button" id="done">Done</button>
+  </dialog>
+  <script>
+    // Keep the portal in its own origin. Never forward account, event or handoff parameters.
+    const share = new URL(document.querySelector('link[rel=canonical]').href);
+    const portal = new URL('https://fyp-builders-mall-demo.rinaristcyr3.chatgpt.site/portal');
+    const view = new URLSearchParams(location.search).get('view');
+    if (['assistant', 'catalogue', 'guide'].includes(view)) {
+      share.searchParams.set('view', view);
+      portal.searchParams.set('view', view);
+    }
+    const retry = document.getElementById('retry');
+    retry.href = share.href;
+    const slow = setTimeout(() => { retry.hidden = false; }, 12000);
+    const frame = document.createElement('iframe');
+    frame.title = 'FYP Builder’s Mall interactive portal';
+    frame.referrerPolicy = 'no-referrer';
+    frame.src = portal.href;
+    frame.addEventListener('load', () => {
+      clearTimeout(slow);
+      document.getElementById('pending').hidden = true;
+    }, { once:true });
+    document.querySelector('main').append(frame);
+    const copy = document.getElementById('copy');
+    const label = copy.querySelector('span');
+    const fallback = document.querySelector('dialog');
+    const address = document.getElementById('address');
+    document.getElementById('done').onclick = () => fallback.close();
+    copy.hidden = false;
+    let reset;
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(share.href);
+        label.textContent = 'Copied';
+        clearTimeout(reset);
+        reset = setTimeout(() => { label.textContent = 'Copy link'; }, 2000);
+      } catch {
+        address.value = share.href;
+        fallback.showModal();
+        address.select();
+      }
+    };
+  </script>
+</body>
+</html>
