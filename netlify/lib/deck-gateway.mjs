@@ -2,6 +2,7 @@ import {createHash, randomBytes, randomUUID, scrypt, timingSafeEqual} from 'node
 import {promisify} from 'node:util';
 import {readCookie} from './auth.mjs';
 import {screen} from './deck-view.mjs';
+import {launch,service} from './deck-launch.mjs';
 const root='https://meridian-aisolutions.com',backend='https://meridian-workspace.rinaristcyr3.chatgpt.site';
 const sessionName='__Host-meridian_deck',life=8*3600;
 const hash=v=>createHash('sha256').update(v).digest('hex');
@@ -61,7 +62,9 @@ export async function handle(req,store,ip,send=fetch){
   const account=await check(store,req.headers.get('x-meridian-session'));
   return account?json(account):fail(401);
  }
+ if(page==='/_service')return service(req,store);
  const token=readCookie(req,sessionName);
+ if(page.startsWith('/open/'))return launch(req,store,token,page.slice(6));
  if(method==='POST'&&req.headers.get('origin')!==root)return fail();
  if(page==='/logout'){
   if(/^[a-f0-9]{64}$/.test(token||''))await store.delete('sessions/'+hash(token));
