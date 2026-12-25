@@ -6,9 +6,9 @@
   <title>FYP Builder’s Mall Demo | Meridian AI Solutions</title>
   <meta name="description" content="Explore FYP Builder’s Mall customer service, product search and team follow-up in one working demo.">
   <meta name="robots" content="noindex,nofollow,noarchive">
-  <meta name="referrer" content="no-referrer">
+  <meta name="referrer" content="origin">
   <meta name="theme-color" content="#081f2c">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; frame-src https://fyp-builders-mall-demo.rinaristcyr3.chatgpt.site; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; frame-src https://fyp-builders-mall-demo.rinaristcyr3.chatgpt.site; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; form-action https://fyp-builders-mall-demo.rinaristcyr3.chatgpt.site">
   <link rel="canonical" href="https://meridian-aisolutions.com/demo/fyp/">
   <link rel="icon" href="/assets/favicon-64.png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -64,26 +64,87 @@
     <button type="button" id="done">Done</button>
   </dialog>
   <script>
-    // Keep the portal in its own origin. Never forward account, event or handoff parameters.
-    const share = new URL(document.querySelector('link[rel=canonical]').href);
-    const portal = new URL('https://fyp-builders-mall-demo.rinaristcyr3.chatgpt.site/portal');
-    const view = new URLSearchParams(location.search).get('view');
-    if (['assistant', 'catalogue', 'guide'].includes(view)) {
-      share.searchParams.set('view', view);
-      portal.searchParams.set('view', view);
-    }
+    const allowed = new Set(['overview','conversations','calls','catalogue','deliveries','notifications','assistant','settings','connections','guide','requests','callback']);
+    const url = new URL(location.href);
+    const section = url.searchParams.get('view');
+    const view = allowed.has(section) ? section : 'overview';
+    const staff = url.hash === '#deck' && !['callback','requests'].includes(view);
+    const source = 'https://fyp-builders-mall-demo.rinaristcyr3.chatgpt.site';
+    const portal = new URL(view === 'callback' ? '/website-demo' : '/portal', source);
+    const share = new URL('/demo/fyp/', location.origin);
     const retry = document.getElementById('retry');
-    retry.href = share.href;
+    const setAddress = next => {
+      share.search = '';
+      if (next !== 'overview') share.searchParams.set('view', next);
+      const current = new URL(share);
+      if (staff) current.hash = 'deck';
+      if (next === 'calls' && view === 'calls' && url.searchParams.get('mode') === 'ai') current.searchParams.set('mode','ai');
+      history.replaceState(null, '', current.href);
+      retry.href = current.href;
+    };
+    setAddress(view);
+    // Accept only a validated notification ID in the transient fragment.
+    // Never put it, the staff marker or a handoff in the shared link.
+    const note = new URLSearchParams(url.hash.slice(1));
+    if (view === 'conversations' && /^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(note.get('event') || '')) {
+      portal.searchParams.set('event', note.get('event'));
+      if (note.get('latest') === '1') portal.searchParams.set('latest','1');
+    }
+    if (view === 'calls' && url.searchParams.get('mode') === 'ai') portal.searchParams.set('mode','ai');
+    if (view !== 'overview' && view !== 'callback') portal.searchParams.set('view',view);
+    portal.searchParams.set('embed','meridian');
     const slow = setTimeout(() => { retry.hidden = false; }, 12000);
     const frame = document.createElement('iframe');
     frame.title = 'FYP Builder’s Mall interactive portal';
+    frame.name = 'fyp-portal';
     frame.referrerPolicy = 'no-referrer';
-    frame.src = portal.href;
-    frame.addEventListener('load', () => {
+    const ready = () => {
       clearTimeout(slow);
       document.getElementById('pending').hidden = true;
-    }, { once:true });
-    document.querySelector('main').append(frame);
+    };
+    window.addEventListener('message', e => {
+      if (e.origin !== source || e.source !== frame.contentWindow || e.data?.type !== 'fyp.section' || !allowed.has(e.data.view)) return;
+      setAddress(e.data.view);
+      ready();
+    });
+    const main = document.querySelector('main');
+    if (staff) {
+      // Request one short-lived, client-scoped handoff only from an active Deck session.
+      (async () => {
+        try {
+          const response = await fetch('/deck/open/fyp', {
+            method:'POST', credentials:'same-origin', redirect:'error', cache:'no-store',
+            headers:{'X-Meridian-Frame':'1'}, body:new URLSearchParams({view})
+          });
+          const payload = response.ok ? await response.json() : null;
+          if (!payload || !/^[0-9a-f]{64}$/.test(payload.code)) throw new Error('session');
+          main.append(frame);
+          const form = document.createElement('form');
+          form.method = 'post';
+          form.target = frame.name;
+          form.action = source + '/api/deck';
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = 'code';
+          input.value = payload.code;
+          form.append(input);
+          main.append(form);
+          frame.addEventListener('load', ready, {once:true});
+          form.submit();
+          form.remove();
+        } catch {
+          clearTimeout(slow);
+          document.querySelector('#pending strong').textContent = 'Open FYP from a signed-in Meridian Deck account.';
+          retry.href = '/deck/clients/fyp#operations';
+          retry.textContent = 'Return to Meridian Deck';
+          retry.hidden = false;
+        }
+      })();
+    } else {
+      frame.src = portal.href;
+      frame.addEventListener('load', ready, {once:true});
+      main.append(frame);
+    }
     const copy = document.getElementById('copy');
     const label = copy.querySelector('span');
     const fallback = document.querySelector('dialog');
