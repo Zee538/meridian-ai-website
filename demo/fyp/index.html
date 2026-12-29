@@ -54,7 +54,7 @@
     <div id="pending" role="status">
       <img src="/assets/apple-touch-icon.png" width="56" height="56" alt="">
       <strong>Opening FYP Builder’s Mall…</strong>
-      <a id="retry" href="/demo/fyp/" hidden>Taking a while? Try again</a>
+      <a id="retry" href="/demo/fyp/" hidden>Reload the FYP portal</a>
       <noscript>Turn on JavaScript to use the interactive demo.</noscript>
     </div>
   </main>
@@ -134,7 +134,7 @@
           form.remove();
         } catch {
           clearTimeout(slow);
-          document.querySelector('#pending strong').textContent = 'Open FYP from a signed-in Meridian Deck account.';
+          document.querySelector('#pending strong').textContent = 'Sign in to Meridian Deck to open the staff portal.';
           retry.href = '/deck/clients/fyp#operations';
           retry.textContent = 'Return to Meridian Deck';
           retry.hidden = false;

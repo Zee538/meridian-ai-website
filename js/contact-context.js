@@ -12,7 +12,7 @@
 
   const industries = {
     restaurant: 'Restaurant', dental: 'Dental practice', legal: 'Legal practice',
-    retail: 'Retail store', auto_parts: 'Auto parts'
+    retail: 'Retail store', auto_parts: 'Auto parts', education: 'Education'
   };
   const interests = {
     voice: 'An AI voice agent', messenger: 'A Messenger bot', email: 'An email bot',
@@ -41,9 +41,9 @@
     const parts = [];
     if (hasIndustry) parts.push(industries[industry.value]);
     parts.push(interest.options[interest.selectedIndex].textContent);
-    summary.textContent = 'Interested in: ' + parts.join(' · ') +
-      (intent.value === 'demo' ? ' · Demo walkthrough.' : '.') +
-      ' You can change the selections below.';
+    summary.textContent = parts.join(' · ') +
+      (intent.value === 'demo' ? ' · Personal walkthrough.' : '.') +
+      ' You can change these choices below.';
   };
   [industry, interest].forEach(select => select.addEventListener('change', () => {
     select.dataset.contextEdited = 'true';
