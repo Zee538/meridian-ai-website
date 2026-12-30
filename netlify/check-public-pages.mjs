@@ -3,6 +3,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {checkFiles} from './check-client-copy.mjs';
+import {checkDeckAccess} from './check-deck-access.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const read=name=>readFileSync(join(root,name),'utf8');
@@ -46,4 +47,5 @@ for(const code of ['voice','email','messenger','workflow','website','portals']){
 }
 assert.ok(read('contact/index.html').includes('action="/contact/thanks/"'));
 assert.ok(read('demo/fyp/index.html').includes("new URL('/demo/fyp/', location.origin)"));
+await checkDeckAccess();
 console.log(pages.length+' pages, '+links.size+' internal links, '+visible.length+' FAQs and service enquiry paths passed.');
