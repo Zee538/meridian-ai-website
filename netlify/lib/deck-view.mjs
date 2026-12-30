@@ -8,7 +8,7 @@ const pages={
 };
 const field=(name,label,type,complete,max,min=1)=>'<label>'+label+'<input name="'+name+'" autocomplete="'+complete+'" type="'+type+'" maxlength="'+max+'" minlength="'+min+'" required'+(type==='email'||name==='code'?' autocorrect="off" autocapitalize="none" spellcheck="false"':'')+'></label>';
 const link=(path,title)=>'<a href="/deck/'+path+'">'+title+'</a>';
-export function screen(kind,notice='',status=200){
+export function screen(kind,notice='',status=200,fypView=''){
  const [heading,desc,submit]=pages[kind];
  const fields=kind==='requested'?'':(kind==='request'?field('name','Your name','text','name',80)+field('company','Company or school','text','organization',90):'')+
  field('email','Email address','email','username',190)+
@@ -16,7 +16,7 @@ export function screen(kind,notice='',status=200){
  const html=head.replace('Sign in to Meridian Deck',kind==='signin'?'Sign in to Meridian Deck':heading.replace(/<[^>]+>/g,'')+' · Meridian Deck')+
  '<section class="entry" aria-labelledby="title"><div class="eyebrow">'+(kind==='signin'?'Private workspace':'Meridian Deck')+'</div><h1 id="title">'+heading+'</h1><p>'+desc+'</p>'+
  (notice?'<p class="notice" role="alert">'+notice+'</p>':'')+
- (fields?'<form action="/deck/'+kind+'" method="post">'+fields+'<input type="text" name="fax" autocomplete="off" hidden tabindex="-1"><button class="enter" type="submit">'+submit+'<span aria-hidden="true">→</span></button></form>':'')+
+ (fields?'<form action="/deck/'+kind+(fypView?'?fyp='+encodeURIComponent(fypView):'')+'" method="post">'+fields+'<input type="text" name="fax" autocomplete="off" hidden tabindex="-1"><button class="enter" type="submit">'+submit+'<span aria-hidden="true">→</span></button></form>':'')+
  '<div class="help">'+(kind==='signin'?link('activate','Set password')+link('request','Request access'):link('signin','Back to sign in'))+'</div>'+
  (kind==='activate'?'<p class="support">Need a new code? <a href="/contact/">Contact Meridian</a></p>':'')+'</section>'+tail;
  return new Response(html,{status,headers:{'content-type':'text/html; charset=utf-8','cache-control':'private, no-store','netlify-cdn-cache-control':'no-store','x-robots-tag':'noindex, nofollow','content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",'x-content-type-options':'nosniff','referrer-policy':'same-origin'}});
