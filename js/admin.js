@@ -1,7 +1,7 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var loginView = $("login"), dashView = $("dash"), boot = $("boot"), logoutBtn = $("logout");
-  var days = 7;
+  var days = 7, loadVersion = 0;
 
   function show(which) {
     boot.hidden = true;
@@ -9,7 +9,12 @@
     dashView.hidden = which !== "dash";
     logoutBtn.hidden = which !== "dash";
     document.title = (which === "dash" ? "Analytics" : "Developer login") + " | Meridian AI Solutions";
-    if (which === "login") $("password").focus();
+    if (which === "login") {
+      ["kViews", "kVisitors", "kRatio", "chart", "lPages", "lRefs", "lCountries", "lDevices", "updated"].forEach(function (id) {
+        $(id).replaceChildren();
+      });
+      $("password").focus();
+    }
   }
 
   function setMsg(text, info) {
@@ -128,14 +133,18 @@
   }
 
   function load() {
+    if (logoutBtn.disabled) return;
+    var version = ++loadVersion;
     return fetch("/api/admin/stats?days=" + days, { credentials: "same-origin", cache: "no-store" })
       .then(function (r) {
+        if (version !== loadVersion) return null;
         if (r.status === 401) { show("login"); return null; }
         if (!r.ok) throw new Error("status " + r.status);
         return r.json();
       })
-      .then(function (d) { if (d) { render(d); show("dash"); } })
+      .then(function (d) { if (d && version === loadVersion) { render(d); show("dash"); } })
       .catch(function () {
+        if (version !== loadVersion) return;
         show("login");
         setMsg("Couldn't load the analytics. Please try again in a moment.");
       });
@@ -163,8 +172,17 @@
   });
 
   logoutBtn.addEventListener("click", function () {
+    logoutBtn.disabled = true;
+    loadVersion++;
     fetch("/api/admin/logout", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: "{}" })
-      .then(function () { setMsg(""); show("login"); });
+      .then(function (r) {
+        if (!r.ok) throw new Error("Logout unconfirmed");
+        setMsg("");
+        show("login");
+      }).catch(function () {
+        $("updated").setAttribute("role", "status");
+        $("updated").textContent = "Couldn't confirm sign-out. Please try again.";
+      }).finally(function () { logoutBtn.disabled = false; });
   });
 
   [].forEach.call(document.querySelectorAll(".ad-chip"), function (chip) {
