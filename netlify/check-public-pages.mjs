@@ -17,6 +17,14 @@ const pages=[...publicDirs.map(d=>d+'index.html'),'404.html','contact/thanks/ind
 checkFiles([...pages,'js/contact-context.js'].map(p=>join(root,p)));
 const sitemap=read('sitemap.xml');
 const signIn=read('deck/index.html');
+const analytics=read('admin/index.html');
+assert.match(read('index.html'), /href="\/admin\/">Analytics admin<\/a>/);
+assert.match(signIn, /href="\/admin\/">Analytics admin<\/a>/);
+assert.match(analytics, /action="\/api\/admin\/login"/);
+assert.match(analytics, /href="\/deck\/signin"/);
+assert.doesNotMatch(analytics, /<(?:script|link)\b[^>]+(?:src|href)="https?:/i);
+assert.match(read('_headers'), /\/admin\/\*[^]*?form-action 'self'[^]*?connect-src 'self'/);
+
 assert.match(signIn,/href="\/css\/deck-access.css"/);
 assert.doesNotMatch(signIn,/<style[ >]/);
 for (const file of ['css/deck-access.css','assets/fonts/dm-sans-latin.woff2','assets/fonts/space-grotesk-latin.woff2']){
