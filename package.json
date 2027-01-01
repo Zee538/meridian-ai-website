@@ -7,6 +7,8 @@
     "build": "node netlify/build-public.mjs && node netlify/check-public-pages.mjs && node netlify/check-admin-logout.mjs"
   },
   "dependencies": {
-    "@netlify/blobs": "10.7.13"
+    "@netlify/blobs": "10.7.13",
+    "@simplewebauthn/browser": "14.2.0",
+    "@simplewebauthn/server": "14.2.1"
   }
 }
