@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Developer login | Meridian AI Solutions</title>
+<title>Analytics sign-in | Meridian AI Solutions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Montserrat:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -30,16 +30,25 @@
 <main id="main" class="ad-main">
 
   <section id="login" class="ad-login" hidden>
-    <p class="mh-eyebrow-label">DEVELOPER LOGIN</p>
     <h1 class="ad-title">Site analytics</h1>
-    <p class="ad-sub">For the Meridian team. Enter the developer password to see how the website is doing.</p>
-    <form id="loginForm" class="ad-card ad-form" autocomplete="on">
-      <label class="ad-field" for="password"><span>Password</span>
-        <input id="password" name="password" type="password" autocomplete="current-password" required>
-      </label>
-      <button id="loginBtn" type="submit" class="mh-btn mh-btn-brand mh-btn-lg ad-wide">Log in</button>
-      <p id="loginMsg" class="ad-msg" role="alert" aria-live="polite"></p>
-    </form>
+    <p class="ad-sub">Sign in with your Meridian Deck account and verify with a passkey.</p>
+    <div class="ad-card ad-form">
+      <form id="loginForm" class="ad-step" method="post" action="/api/admin/login" autocomplete="on">
+        <label class="ad-field" for="email"><span>Meridian Deck email</span>
+          <input id="email" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="190" required>
+        </label>
+        <label class="ad-field" for="password"><span>Password</span>
+          <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+        </label>
+        <button id="loginBtn" type="submit" class="mh-btn mh-btn-brand mh-btn-lg ad-wide">Continue</button>
+      </form>
+      <div class="ad-step" id="passkeyStep" hidden>
+        <p id="passkeyHelp" class="ad-passkey-help"></p>
+        <button id="passkeyBtn" type="button" aria-describedby="passkeyHelp" class="mh-btn mh-btn-brand mh-btn-lg ad-wide">Verify passkey</button>
+        <button id="cancelPasskey" type="button" class="ad-btn ad-btn-quiet">Back to sign-in</button>
+      </div>
+      <p id="loginMsg" class="ad-msg" role="status"></p>
+    </div>
   </section>
 
   <section id="dash" class="ad-dash" hidden>
@@ -87,6 +96,7 @@
   <p id="boot" class="ad-boot">Loading…</p>
 </main>
 
+<script src="/assets/vendor/simplewebauthn-browser.js" defer></script>
 <script src="/js/admin.js" defer></script>
 </body>
 </html>
