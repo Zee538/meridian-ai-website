@@ -26,6 +26,9 @@ async function copyPublicDirectory(path) {
 await rm(output, {recursive: true, force: true});
 for (const path of ['index.html', '404.html', '_headers', 'robots.txt', 'sitemap.xml']) await copy(path);
 for (const directory of publicDirectories) await copyPublicDirectory(directory);
+await mkdir(join(output, 'assets/vendor'), {recursive: true});
+await copyFile(join(root, 'node_modules/@simplewebauthn/browser/dist/bundle/index.umd.min.js'),
+  join(output, 'assets/vendor/simplewebauthn-browser.js'));
 await mkdir(join(output, 'deck'), {recursive: true});
 await writeFile(join(output, 'deck', 'index.html'), await screen('signin').text());
 console.log('Built the public deployment without server source or test files.');
