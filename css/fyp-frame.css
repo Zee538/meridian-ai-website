@@ -1,0 +1,82 @@
+@font-face {
+  font-family: "DM Sans";
+  src: url("/assets/fonts/dm-sans-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/assets/fonts/space-grotesk-latin.woff2") format("woff2");
+  font-weight: 500 700;
+  font-display: swap;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  background: #f5f9f7;
+  color: #0c201b;
+  font: 15px/1.45 "DM Sans", system-ui, sans-serif;
+}
+header {
+  background: white;
+  display: flex;
+  align-items: center;
+  padding: 0 clamp(12px, 3vw, 42px);
+  gap: 17px;
+  min-height: 60px;
+  border-bottom: 1px solid #dbe7e2;
+}
+.brand { display: flex; align-items: center; gap: 10px; font: 700 19px/1.15 "Space Grotesk", system-ui, sans-serif; }
+.brand img { display: block; width: 36px; height: 38px; object-fit: contain; background: #0b2824; padding: 4px; border-radius: 10px; }
+.project { border-left: 1px solid #dbe7e2; padding-left: 16px; font-weight: 650; }
+.project b { color: #086c55; background: #eaf3ef; font-size: .79rem; display: inline-block; border-radius: 999px; margin-left: 8px; padding: 3px 8px; }
+.deck { margin-left: auto; color: #086c55; font-weight: 650; text-underline-offset: 3px; }
+button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid #dbe7e2;
+  border-radius: 10px;
+  background: #f5f9f7;
+  color: #086c55;
+  cursor: pointer;
+  font: 650 .9rem "DM Sans", system-ui, sans-serif;
+}
+button:hover { background: #eaf3ef; }
+:where(a, button, input):focus-visible { outline: 3px solid #086c55; outline-offset: 3px; }
+button svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
+main { position: relative; min-height: 0; }
+iframe { border: 0; display: block; width: 100%; height: 100%; background: white; }
+#pending {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 12px;
+  padding: 24px;
+  background: #f5f9f7;
+}
+#pending img { margin: 0 auto; }
+#pending strong { font: 650 1.3rem "Space Grotesk", system-ui, sans-serif; }
+#pending a { color: #086c55; text-underline-offset: 3px; }
+[hidden] { display: none !important; }
+dialog { width: min(440px, 92vw); padding: 24px; border: 1px solid #dbe7e2; border-radius: 20px; color: #0c201b; }
+dialog::backdrop { background: #102d2988; }
+dialog input { width: 100%; padding: 12px; font: inherit; font-size: 16px; margin: 10px 0; border: 1px solid #bacdc5; border-radius: 9px; }
+@media (max-width: 560px) {
+  header { gap: 10px; min-height: 52px; }
+  .brand { font-size: 15px; gap: 6px; }
+  .brand img { width: 29px; height: 31px; }
+  .project { padding-left: 9px; font-size: .84rem; }
+  .project b { margin-left: 3px; padding: 2px 5px; }
+  .long { display: none; }
+  button { padding-inline: 7px; }
+}
+@media (max-width: 375px) { .brand span { display: none; } }

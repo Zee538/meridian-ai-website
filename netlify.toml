@@ -1,6 +1,6 @@
 [build]
-  publish = "."
-  command = "node netlify/check-public-pages.mjs"
+  publish = "dist"
+  command = "npm run build"
 
 [functions]
   directory = "netlify/functions"

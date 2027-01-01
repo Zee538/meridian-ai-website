@@ -1,5 +1,5 @@
 import { getStore } from "@netlify/blobs";
-import { SESSION_SECONDS, hmacHex, json, safeEqual, sessionCookie, sign } from "../lib/auth.mjs";
+import { SESSION_SECONDS, hmacHex, issueAdminSession, json, safeEqual, sessionCookie } from "../lib/auth.mjs";
 
 const MAX_FAILS = 5;
 const LOCK_MS = 15 * 60 * 1000;
@@ -41,7 +41,7 @@ export default async (req, context) => {
   }
 
   await store.delete(key);
-  const token = await sign(secret, { exp: Math.floor(now / 1000) + SESSION_SECONDS });
+  const token = await issueAdminSession(secret);
   return json({ ok: true }, 200, { "set-cookie": sessionCookie(token, SESSION_SECONDS) });
 };
 

@@ -2,6 +2,7 @@
 
 export const COOKIE_NAME = "mh_admin";
 export const SESSION_SECONDS = 8 * 60 * 60;
+const ADMIN_REVOCATIONS = "admin-revocations/";
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -77,6 +78,36 @@ export async function verify(secret, token, nowSeconds = Math.floor(Date.now() /
   }
   if (!payload || typeof payload.exp !== "number" || payload.exp <= nowSeconds) return null;
   return payload;
+}
+
+export function issueAdminSession(secret, nowSeconds = Math.floor(Date.now() / 1000)) {
+  return sign(secret, { exp: nowSeconds + SESSION_SECONDS, id: crypto.randomUUID() });
+}
+
+export async function adminRevocationKey(req, secret, nowSeconds = Math.floor(Date.now() / 1000)) {
+  if (typeof secret !== "string" || secret.length < 32) return null;
+  const session = await verify(secret, readCookie(req), nowSeconds);
+  if (!session || !Number.isSafeInteger(session.exp) || session.exp > nowSeconds + SESSION_SECONDS) return null;
+  const expirationDay = new Date(session.exp * 1000).toISOString().slice(0, 10);
+  // Keep existing sessions valid for their remaining lifetime. Before session
+  // IDs were introduced, logins issued in the same second shared one token.
+  const identifier = session.id ? `id:${session.id}` : `legacy:${session.exp}`;
+  const digest = await hmacHex(secret, `analytics-admin-revocation:${identifier}`);
+  return `${ADMIN_REVOCATIONS}${expirationDay}/${digest}`;
+}
+
+export async function purgeAdminRevocations(store, now = new Date()) {
+  const today = now.toISOString().slice(0, 10);
+  const { directories } = await store.list({ directories: true, prefix: ADMIN_REVOCATIONS });
+  for (const prefix of directories || []) {
+    const day = /^(\d{4}-\d{2}-\d{2})\/$/.exec(prefix.slice(ADMIN_REVOCATIONS.length))?.[1];
+    if (!prefix.startsWith(ADMIN_REVOCATIONS) || !day || day >= today) continue;
+    for await (const page of store.list({ prefix, paginate: true })) {
+      for (let start = 0; start < page.blobs.length; start += 25) {
+        await Promise.all(page.blobs.slice(start, start + 25).map(({ key }) => store.delete(key)));
+      }
+    }
+  }
 }
 
 export function readCookie(req, name = COOKIE_NAME) {
