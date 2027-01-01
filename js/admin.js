@@ -31,6 +31,7 @@
       ["kViews", "kVisitors", "kRatio", "chart", "lPages", "lRefs", "lCountries", "lDevices", "updated"].forEach(function (id) {
         $(id).replaceChildren();
       });
+      renderLeads();
       atPasskeyLimit = false;
       $("securitySummary").textContent = "Add a backup passkey on a second device or security key.";
       rotateRecoveryCode.textContent = "Generate recovery code";
@@ -488,7 +489,27 @@
     });
   }
 
+  function renderLeads(leads, collectionEnabled) {
+    const counts = collectionEnabled === false ? undefined : leads;
+    function displayCount(id, count) {
+      $(id).textContent = Number.isSafeInteger(count) && count >= 0 ? fmt(count) : "—";
+    }
+
+    displayCount("kContactForms", counts?.contactForms);
+    displayCount("kDemoRequests", counts?.demoRequests);
+    displayCount("kBookedCalls", counts?.bookedCalls);
+    $("leadBookingStatus").hidden = leads?.bookedCalls !== null;
+    if (collectionEnabled === false) {
+      $("leadCountNote").textContent = "Lead collection is turned off.";
+    } else {
+      $("leadCountNote").textContent = Number.isSafeInteger(counts?.contactForms) && Number.isSafeInteger(counts?.demoRequests)
+        ? "Counts start when tracking is enabled. Demo requests are included in completed contact forms."
+        : "Lead counts are unavailable.";
+    }
+  }
+
   function render(d) {
+    renderLeads(d.leads, d.leadCollectionEnabled);
     $("kViews").textContent = fmt(d.totals.views);
     $("kVisitors").textContent = fmt(d.totals.visitors);
     $("kRatio").textContent = d.totals.visitors ? (d.totals.views / d.totals.visitors).toFixed(1) : "0";
