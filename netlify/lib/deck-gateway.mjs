@@ -98,6 +98,14 @@ async function proxy(path,url,request,token,body,send,store){
  }
  return new Response(payload,{status:resp.status,headers});
 }
+export function readDeckAccount(store,email){
+ return store.get('accounts/'+hash(email),{type:'json'});
+}
+export async function authenticateDeckPassword(store,email,password){
+ const account=await readDeckAccount(store,email);
+ const actual=await derive(password,account?.salt||randomBytes(24).toString('hex'));
+ return account&&/^[a-f0-9]{128}$/.test(account.verifier||'')&&timingSafeEqual(actual,Buffer.from(account.verifier,'hex'))?account:null;
+}
 export async function handle(req,store,ip,send=fetch){
  const url=new URL(req.url),method=req.method;
  if(url.origin!==root||(url.pathname!=='/deck'&&!url.pathname.startsWith('/deck/')))return fail();
@@ -158,9 +166,8 @@ export async function handle(req,store,ip,send=fetch){
   if(!stored.modified)return screen(kind,'This account changed. Ask Meridian for a fresh code.',409);
   return jump('signin?set=1','');
  }
- const u=await store.get(key,{type:'json'});
- const actual=await derive(pw,u?.salt||randomBytes(24).toString('hex'));
- if(!u||!timingSafeEqual(actual,Buffer.from(u.verifier,'hex')))return entry('Email or password not recognised. Check your details or use your setup code.',401);
+ const u=await authenticateDeckPassword(store,email,pw);
+ if(!u)return entry('Email or password not recognised. Check your details or use your setup code.',401);
  const sid=randomBytes(32).toString('hex');
  const sessionKey='sessions/'+hash(sid);
  const saved=await store.setJSON(sessionKey,{email,version:u.version,until:Date.now()+life*1000},{onlyIfNew:true});
