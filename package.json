@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "description": "Meridian AI Solutions website with first-party analytics",
+  "scripts": {
+    "build": "node netlify/build-public.mjs && node netlify/check-public-pages.mjs && node netlify/check-admin-logout.mjs"
+  },
   "dependencies": {
     "@netlify/blobs": "10.7.13"
   }
