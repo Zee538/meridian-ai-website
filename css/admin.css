@@ -79,6 +79,11 @@
 .ad-kpi-label { font-size: 14px; color: var(--text-dim-2); }
 .ad-kpi-num { font-family: var(--font-head); font-size: 44px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 
+.ad-leads { margin-top: 24px; }
+.ad-leads h2 { margin: 0 0 12px; font-family: var(--font-head); font-size: 20px; }
+.ad-leads dl, .ad-leads dd { margin: 0; }
+.ad-lead-note { margin: 10px 0 0; color: var(--text-dim-2); font-size: 14px; }
+
 .ad-chart { margin-top: 20px; }
 .ad-chart-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
 .ad-chart-head h2 { margin: 0; }
