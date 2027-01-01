@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Analytics sign-in | Meridian AI Solutions</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Montserrat:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/admin-base.css">
 <link rel="stylesheet" href="/css/admin.css">
 <link rel="icon" type="image/png" href="/assets/favicon-64.png">
@@ -32,7 +29,7 @@
 
   <section id="login" class="ad-login" hidden>
     <h1 class="ad-title">Site analytics</h1>
-    <p class="ad-sub">Sign in with your Meridian Deck account and verify with a passkey.</p>
+    <p class="ad-sub">Sign in with your <a class="ad-link" href="/deck/signin">Meridian Deck</a> account and verify with a passkey.</p>
     <div class="ad-card ad-form">
       <form id="loginForm" class="ad-step" method="post" action="/api/admin/login" autocomplete="on">
         <label class="ad-field" for="email"><span>Meridian Deck email</span>
@@ -116,6 +113,39 @@
         </div>
       </div>
       <p id="securityMsg" class="ad-msg" role="status"></p>
+
+      <section id="analyticsSessions" class="ad-session-panel" aria-labelledby="analyticsSessionsTitle">
+        <div class="ad-session-heading">
+          <div>
+            <h3 id="analyticsSessionsTitle" tabindex="-1">Sign-ins and sessions</h3>
+            <p id="signInHistoryPeriod" class="ad-session-note">Times are shown in Nassau time.</p>
+          </div>
+          <button id="refreshAnalyticsSessions" class="ad-btn ad-btn-quiet" type="button">Refresh</button>
+        </div>
+        <p id="sessionActivityStatus" class="ad-msg" role="status"></p>
+        <div class="ad-session-grid">
+          <section aria-labelledby="activeSessionsTitle">
+            <h4 id="activeSessionsTitle">Active sessions</h4>
+            <ul id="activeAnalyticsSessions" class="ad-session-list" aria-labelledby="activeSessionsTitle"></ul>
+            <p id="emptyAnalyticsSessions" class="ad-session-note" hidden>No active sessions to show.</p>
+          </section>
+          <section aria-labelledby="signInHistoryTitle">
+            <h4 id="signInHistoryTitle">Recent sign-ins</h4>
+            <ul id="analyticsSignInHistory" class="ad-session-list" aria-labelledby="signInHistoryTitle"></ul>
+            <p id="emptyAnalyticsHistory" class="ad-session-note" hidden>No sign-ins have been recorded yet.</p>
+          </section>
+        </div>
+      </section>
+
+      <dialog id="endSessionDialog" class="ad-session-dialog" aria-labelledby="endSessionDialogTitle" aria-describedby="endSessionAccount">
+        <h3 id="endSessionDialogTitle">End analytics session?</h3>
+        <p id="endSessionAccount"></p>
+        <p id="endSessionStatus" class="ad-msg" role="status"></p>
+        <div class="ad-security-actions">
+          <button id="keepAnalyticsSession" class="ad-btn" type="button" autofocus>Cancel</button>
+          <button id="confirmEndAnalyticsSession" class="ad-btn ad-btn-danger" type="button">End session</button>
+        </div>
+      </dialog>
     </section>
 
     <div class="ad-card ad-notes">
