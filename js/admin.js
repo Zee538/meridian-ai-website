@@ -10,6 +10,14 @@
   var recoveryResult = $("recoveryResult"), recoveryToggle = $("recoveryToggle");
   var addBackupPasskey = $("addBackupPasskey"), rotateRecoveryCode = $("rotateRecoveryCode");
   var securityPasskeyBtn = $("securityPasskeyBtn"), cancelSecurityStep = $("cancelSecurityStep");
+  var sessionDialog = $("endSessionDialog"), refreshSessions = $("refreshAnalyticsSessions");
+  var confirmEndSession = $("confirmEndAnalyticsSession"), cancelEndSession = $("keepAnalyticsSession");
+  var sessionButtons = [], sessionActivityVersion = 0, sessionDialogVersion = 0;
+  var sessionListBusy = false, sessionDialogBusy = false, selectedSession = null, endSessionChallenge = null;
+  var sessionTimestamp = new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium", timeStyle: "short", timeZone: "America/Nassau"
+  });
+
 
   function show(which) {
     var openingDashboard = which === "dash" && dashView.hidden;
@@ -28,9 +36,13 @@
       rotateRecoveryCode.textContent = "Generate recovery code";
       clearRecoveryResult();
       endSecurityStep();
+      resetSessionActivity();
       showCredentials();
     }
-    if (openingDashboard) refreshSecurityStatus();
+    if (openingDashboard) {
+      refreshSecurityStatus();
+      loadSessionActivity();
+    }
   }
 
   function showCredentials() {
@@ -102,6 +114,7 @@
     rotateRecoveryCode.disabled = managing;
     securityPasskeyBtn.disabled = securityBusy;
     cancelSecurityStep.disabled = securityBusy;
+    syncSessionButtons();
   }
 
   function endSecurityStep(text, info) {
@@ -177,6 +190,207 @@
     if (result.error === "conflict") return "Your account changed during this step. Start again.";
     return "This security change couldn’t be verified. Start again or sign back in.";
   }
+
+  function sessionTime(value) {
+    var date = new Date(value || NaN);
+    return Number.isFinite(date.getTime()) ? sessionTimestamp.format(date) : "Time unavailable";
+  }
+
+  function setSessionMessage(id, text, info) {
+    var message = $(id);
+    message.textContent = text || "";
+    message.classList.toggle("is-info", Boolean(info));
+  }
+
+  function syncSessionButtons() {
+    refreshSessions.disabled = sessionListBusy;
+    sessionButtons.forEach(function (button) {
+      button.disabled = sessionListBusy || securityBusy || Boolean(securityStage) || !recoveryResult.hidden;
+    });
+    confirmEndSession.disabled = cancelEndSession.disabled = sessionDialogBusy;
+  }
+
+  function resetSessionActivity() {
+    sessionActivityVersion++;
+    sessionListBusy = false;
+    if (sessionDialog.open) sessionDialog.close();
+    sessionButtons = [];
+    $("activeAnalyticsSessions").replaceChildren();
+    $("analyticsSignInHistory").replaceChildren();
+    $("emptyAnalyticsSessions").hidden = true;
+    $("emptyAnalyticsHistory").hidden = true;
+    $("signInHistoryPeriod").textContent = "Times are shown in Nassau time.";
+    setSessionMessage("sessionActivityStatus");
+    syncSessionButtons();
+  }
+
+  function renderSessionRecord(record, active) {
+    var row = document.createElement("li");
+    row.className = "ad-session-row";
+    var details = document.createElement("div");
+    var account = document.createElement("strong");
+    account.textContent = record.email;
+    var device = document.createElement("p");
+    device.textContent = record.device || "Unknown device";
+    var activity = document.createElement("p");
+    var methods = { passkey: "Passkey", enrollment: "Passkey setup", recovery: "Account recovery" };
+    activity.textContent = [methods[record.method] || "Sign-in", sessionTime(record.issuedAt)].join(" · ");
+    details.append(account, device, activity);
+    row.append(details);
+    if (active && record.expiresAt) {
+      var expires = document.createElement("p");
+      expires.textContent = "Expires " + sessionTime(record.expiresAt);
+      details.append(expires);
+    }
+    if (active && record.current) {
+      var current = document.createElement("p");
+      current.className = "ad-session-current";
+      current.textContent = "Current session";
+      details.append(current);
+    } else if (active && record.id) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "ad-btn ad-btn-danger";
+      button.textContent = "End session";
+      button.setAttribute("aria-label", "End session for " + record.email + " on " + device.textContent + ", " + sessionTime(record.issuedAt));
+      button.addEventListener("click", function () { askToEndSession(record, button); });
+      sessionButtons.push(button);
+      row.append(button);
+    }
+    return row;
+  }
+
+  async function loadSessionActivity(notice) {
+    if (dashView.hidden) return;
+    var version = ++sessionActivityVersion;
+    sessionListBusy = true;
+    syncSessionButtons();
+    setSessionMessage("sessionActivityStatus", "Loading session activity…", true);
+    try {
+      var response = await post("/api/admin/sessions", { action: "list" });
+      if (version !== sessionActivityVersion || dashView.hidden) return;
+      if (response.status === 401 || response.status === 403) {
+        show("login");
+        setMsg("Your analytics session ended. Sign in to continue.");
+        return;
+      }
+      if (!response.ok) throw new Error("Session activity unavailable");
+      var activity = await response.json();
+      if (version !== sessionActivityVersion || dashView.hidden) return;
+      if (!Array.isArray(activity.active) || !Array.isArray(activity.history)) {
+        throw new Error("Session activity unavailable");
+      }
+      sessionButtons = [];
+      $("activeAnalyticsSessions").replaceChildren(...activity.active.map(function (entry) {
+        return renderSessionRecord(entry, true);
+      }));
+      $("analyticsSignInHistory").replaceChildren(...activity.history.map(function (entry) {
+        return renderSessionRecord(entry, false);
+      }));
+      $("emptyAnalyticsSessions").hidden = activity.active.length > 0;
+      $("emptyAnalyticsHistory").hidden = activity.history.length > 0;
+      var historyDays = Number.isInteger(activity.historyDays) && activity.historyDays > 0 ? activity.historyDays : 30;
+      $("signInHistoryPeriod").textContent = "Up to " + historyDays + " days of sign-ins · Nassau time";
+      setSessionMessage("sessionActivityStatus", notice, true);
+    } catch {
+      if (version === sessionActivityVersion) setSessionMessage("sessionActivityStatus", "Couldn’t load session activity. Select Refresh to try again.");
+    } finally {
+      if (version === sessionActivityVersion) {
+        sessionListBusy = false;
+        syncSessionButtons();
+      }
+    }
+  }
+
+  function askToEndSession(record, button) {
+    if (dashView.hidden || sessionDialog.open || button.disabled) return;
+    selectedSession = { record: record, button: button };
+    $("endSessionAccount").textContent = record.email + " · " + (record.device || "Unknown device") + " · " + sessionTime(record.issuedAt);
+    setSessionMessage("endSessionStatus", "This signs out that browser from Meridian Analytics.", true);
+    sessionDialog.showModal();
+  }
+
+  refreshSessions.addEventListener("click", function () { loadSessionActivity(); });
+  cancelEndSession.addEventListener("click", function () { sessionDialog.close(); });
+  sessionDialog.addEventListener("cancel", function (event) {
+    if (sessionDialogBusy) event.preventDefault();
+  });
+  sessionDialog.addEventListener("close", function () {
+    var trigger = selectedSession && selectedSession.button;
+    selectedSession = null;
+    endSessionChallenge = null;
+    sessionDialogBusy = false;
+    sessionDialogVersion++;
+    confirmEndSession.textContent = "End session";
+    $("endSessionAccount").textContent = "";
+    setSessionMessage("endSessionStatus");
+    syncSessionButtons();
+    if (!dashView.hidden) (trigger?.isConnected ? trigger : $("analyticsSessionsTitle")).focus();
+  });
+
+  confirmEndSession.addEventListener("click", async function () {
+    if (!selectedSession || sessionDialogBusy) return;
+    var version = sessionDialogVersion;
+    var target = selectedSession.record.id;
+    var challenge = endSessionChallenge;
+    var verifying = Boolean(challenge);
+    sessionDialogBusy = true;
+    syncSessionButtons();
+    setSessionMessage("endSessionStatus", verifying ? "Follow the passkey prompt on your device." : "Checking this session…", true);
+    try {
+      var response;
+      if (verifying) {
+        var credential;
+        try {
+          credential = await window.SimpleWebAuthnBrowser.startAuthentication({ optionsJSON: challenge.options });
+        } catch {
+          if (version === sessionDialogVersion) setSessionMessage("endSessionStatus", "The passkey prompt didn’t finish. Verify again or cancel.");
+          return;
+        }
+        if (version !== sessionDialogVersion || !sessionDialog.open) return;
+        response = await post("/api/admin/mfa", { challengeId: challenge.challengeId, credential: credential });
+      } else {
+        response = await post("/api/admin/sessions", { action: "revoke", id: target });
+      }
+      var result = await response.json().catch(function () { return {}; });
+      if (version !== sessionDialogVersion || !sessionDialog.open) return;
+      if (response.status === 404) {
+        selectedSession.button = null;
+        sessionDialog.close();
+        await loadSessionActivity("That session has already ended.");
+        return;
+      }
+      if (!response.ok) {
+        endSessionChallenge = null;
+        confirmEndSession.textContent = "End session";
+        var message = response.status === 429 ? "Too many attempts. Wait a moment and try again."
+          : "Couldn’t end the session. Start again or sign back in.";
+        setSessionMessage("endSessionStatus", message);
+        return;
+      }
+      if (result.ok) {
+        selectedSession.button = null;
+        sessionDialog.close();
+        await loadSessionActivity("Session ended.");
+        return;
+      }
+      if (!verifying && isChallenge(result, "authenticate")) {
+        endSessionChallenge = result;
+        confirmEndSession.textContent = "Verify passkey";
+        setSessionMessage("endSessionStatus", "Verify your passkey to end this session.", true);
+        return;
+      }
+      setSessionMessage("endSessionStatus", "Couldn’t confirm that the session ended.");
+    } catch {
+      if (version === sessionDialogVersion) setSessionMessage("endSessionStatus", "Couldn’t confirm that the session ended. Refresh the list before retrying.");
+    } finally {
+      if (version === sessionDialogVersion) {
+        sessionDialogBusy = false;
+        syncSessionButtons();
+        if (endSessionChallenge) confirmEndSession.focus();
+      }
+    }
+  });
 
   function fmt(n) { return Number(n).toLocaleString("en-US"); }
 
@@ -514,9 +728,12 @@
   window.addEventListener("pagehide", function () {
     $("recoveryCode").value = "";
     clearRecoveryResult();
+    resetSessionActivity();
   });
   window.addEventListener("pageshow", function (event) {
-    if (event.persisted && dashView.hidden && loginView.hidden) load();
+    if (!event.persisted) return;
+    if (!dashView.hidden) loadSessionActivity();
+    else if (loginView.hidden) load();
   });
 
   logoutBtn.addEventListener("click", function () {
