@@ -1,5 +1,6 @@
 import { getStore } from "@netlify/blobs";
 import { purgeAdminRevocations } from "../lib/auth.mjs";
+import { purgeAnalyticsAdmin } from "../lib/analytics-admin.mjs";
 
 const KEEP_DAYS = 425;
 
@@ -20,6 +21,7 @@ export default async () => {
   }
   console.log(`analytics purge: removed ${deleted} records older than ${cutoff}`);
   await purgeAdminRevocations(getStore({ name: "auth", consistency: "strong" }));
+  await purgeAnalyticsAdmin(getStore({ name: "meridian-analytics-admin", consistency: "strong" }));
 };
 
 export const config = { schedule: "@daily" };
