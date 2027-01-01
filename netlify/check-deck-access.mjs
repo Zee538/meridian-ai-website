@@ -22,8 +22,11 @@ function checkPages(dir){
 }
 export async function checkDeckAccess(){
  checkPages(root);
- const wrapper=readFileSync(join(root,'demo/fyp/index.html'),'utf8');
- new Script(wrapper.match(/<script>([\s\S]*?)<\/script>/)[1]);
+ const page=readFileSync(join(root,'demo/fyp/index.html'),'utf8');
+ const wrapper=readFileSync(join(root,'js/fyp-launch.js'),'utf8');
+ new Script(wrapper);
+ assert.match(page,/src="\/js\/fyp-launch.js" defer/);
+ assert.doesNotMatch(page,/'unsafe-inline'/);
  assert.match(wrapper,/fetch\('\/deck\/launch\/fyp'/);
  assert.match(wrapper,/input.name = 'portal_code'/);
  assert.doesNotMatch(wrapper,/\/deck\/open\/fyp|staff\s*=|portal_code=|\.searchParams\.set\(['"](?:code|token|portal_code)/);

@@ -5,13 +5,23 @@ import assert from 'node:assert/strict';
 import {checkFiles} from './check-client-copy.mjs';
 import {checkDeckAccess} from './check-deck-access.mjs';
 
-const root=fileURLToPath(new URL('../',import.meta.url));
+const source=fileURLToPath(new URL('../',import.meta.url));
+const root=join(source,'dist');
+for(const path of ['netlify','netlify.toml','package.json','.git','.gitignore']){
+  assert.equal(existsSync(join(root,path)),false,'Private build or server file in publish output: '+path);
+}
 const read=name=>readFileSync(join(root,name),'utf8');
 const publicDirs=['','services/','about/','contact/','work/','privacy/'];
 const domain='https://meridian-aisolutions.com';
 const pages=[...publicDirs.map(d=>d+'index.html'),'404.html','contact/thanks/index.html','admin/index.html','deck/index.html','demo/fyp/index.html'];
-checkFiles([...pages,'js/contact-context.js','netlify/lib/deck-view.mjs'].map(p=>join(root,p)));
+checkFiles([...pages,'js/contact-context.js'].map(p=>join(root,p)));
 const sitemap=read('sitemap.xml');
+const signIn=read('deck/index.html');
+assert.match(signIn,/href="\/css\/deck-access.css"/);
+assert.doesNotMatch(signIn,/<style[ >]/);
+for (const file of ['css/deck-access.css','assets/fonts/dm-sans-latin.woff2','assets/fonts/space-grotesk-latin.woff2']){
+  assert.ok(existsSync(join(root,file)),file);
+}
 const links=new Set();
 for(const path of pages){
   const s=read(path);
@@ -46,6 +56,6 @@ for(const code of ['voice','email','messenger','workflow','website','portals']){
   assert.ok(links.has('/contact/?interest='+code),'Missing service link for '+code);
 }
 assert.ok(read('contact/index.html').includes('action="/contact/thanks/"'));
-assert.ok(read('demo/fyp/index.html').includes("new URL('/demo/fyp/', location.origin)"));
+assert.ok(read('js/fyp-launch.js').includes("new URL('/demo/fyp/', location.origin)"));
 await checkDeckAccess();
 console.log(pages.length+' pages, '+links.size+' internal links, '+visible.length+' FAQs and service enquiry paths passed.');
