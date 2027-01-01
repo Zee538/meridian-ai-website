@@ -1,20 +1,54 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var loginView = $("login"), dashView = $("dash"), boot = $("boot"), logoutBtn = $("logout");
+  var loginForm = $("loginForm"), loginBtn = $("loginBtn"), passkeyStep = $("passkeyStep");
+  var passkeyBtn = $("passkeyBtn"), cancelPasskey = $("cancelPasskey");
   var days = 7, loadVersion = 0;
+  var passkeyChallenge = null;
 
   function show(which) {
     boot.hidden = true;
     loginView.hidden = which !== "login";
     dashView.hidden = which !== "dash";
     logoutBtn.hidden = which !== "dash";
-    document.title = (which === "dash" ? "Analytics" : "Developer login") + " | Meridian AI Solutions";
+    document.title = (which === "dash" ? "Analytics" : "Analytics sign-in") + " | Meridian AI Solutions";
     if (which === "login") {
       ["kViews", "kVisitors", "kRatio", "chart", "lPages", "lRefs", "lCountries", "lDevices", "updated"].forEach(function (id) {
         $(id).replaceChildren();
       });
-      $("password").focus();
+      showCredentials();
     }
+  }
+
+  function showCredentials() {
+    passkeyChallenge = null;
+    passkeyStep.hidden = true;
+    loginForm.hidden = false;
+    $("password").value = "";
+    $("email").focus();
+  }
+
+  function showPasskey(challenge) {
+    passkeyChallenge = challenge;
+    var registering = challenge.mode === "register";
+    $("passkeyHelp").textContent = registering
+      ? "Create your analytics passkey with your device’s screen lock or a security key."
+      : "Use the passkey you set up for analytics. Your device may ask for your screen lock or security key.";
+    passkeyBtn.textContent = registering ? "Create passkey" : "Verify passkey";
+    loginForm.hidden = true;
+    passkeyStep.hidden = false;
+    setMsg("");
+    passkeyBtn.focus();
+  }
+
+  function post(path, body) {
+    return fetch(path, {
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body)
+    });
   }
 
   function setMsg(text, info) {
@@ -138,7 +172,7 @@
     return fetch("/api/admin/stats?days=" + days, { credentials: "same-origin", cache: "no-store" })
       .then(function (r) {
         if (version !== loadVersion) return null;
-        if (r.status === 401) { show("login"); return null; }
+        if (r.status === 401 || r.status === 403) { show("login"); return null; }
         if (!r.ok) throw new Error("status " + r.status);
         return r.json();
       })
@@ -150,25 +184,84 @@
       });
   }
 
-  $("loginForm").addEventListener("submit", function (e) {
+  loginForm.addEventListener("submit", async function (e) {
     e.preventDefault();
-    var btn = $("loginBtn");
-    btn.disabled = true;
-    setMsg("Checking…", true);
-    fetch("/api/admin/login", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ password: $("password").value })
-    }).then(function (r) {
-      if (r.ok) { $("password").value = ""; setMsg(""); return load(); }
-      if (r.status === 401) setMsg("That password isn't right.");
-      else if (r.status === 429) setMsg("Too many attempts. Please wait 15 minutes and try again.");
-      else if (r.status === 503) setMsg("Login isn't set up yet. The site owner needs to add the ADMIN_PASSWORD and SESSION_SECRET settings in Netlify.");
-      else setMsg("Something went wrong. Please try again.");
-    }).catch(function () {
-      setMsg("Couldn't reach the server. Check your connection and try again.");
-    }).then(function () { btn.disabled = false; });
+    if (loginBtn.disabled) return;
+    if (!window.SimpleWebAuthnBrowser?.browserSupportsWebAuthn()) {
+      $("password").value = "";
+      setMsg("Passkeys require a supported browser. Open this page in your device’s browser and try again.");
+      return;
+    }
+    loginBtn.disabled = true;
+    loadVersion++;
+    setMsg("Checking your account…", true);
+    try {
+      var pending = post("/api/admin/login", { email: $("email").value.trim(), password: $("password").value });
+      $("password").value = "";
+      var response = await pending;
+      if (response.status === 401 || response.status === 403) {
+        setMsg("Sign-in couldn’t be verified. Check your Meridian Deck details and analytics access.");
+        return;
+      }
+      if (response.status === 429) {
+        setMsg("Too many attempts. Please wait before trying again.");
+        return;
+      }
+      if (!response.ok) {
+        setMsg("Analytics sign-in is temporarily unavailable. Please try again.");
+        return;
+      }
+      var challenge = await response.json();
+      if (!challenge?.challengeId || !challenge.options || !["register", "authenticate"].includes(challenge.mode)) {
+        setMsg("Analytics sign-in is temporarily unavailable. Please try again.");
+        return;
+      }
+      showPasskey(challenge);
+    } catch {
+      setMsg("Couldn’t reach the server. Check your connection and try again.");
+    } finally {
+      loginBtn.disabled = false;
+    }
+  });
+
+  passkeyBtn.addEventListener("click", async function () {
+    if (!passkeyChallenge || passkeyBtn.disabled) return;
+    var challenge = passkeyChallenge;
+    var passkeys = window.SimpleWebAuthnBrowser;
+    passkeyBtn.disabled = true;
+    cancelPasskey.disabled = true;
+    setMsg("Follow the passkey prompt on your device.", true);
+    try {
+      var credential;
+      try {
+        credential = challenge.mode === "register"
+          ? await passkeys.startRegistration({ optionsJSON: challenge.options })
+          : await passkeys.startAuthentication({ optionsJSON: challenge.options });
+      } catch {
+        setMsg("The passkey step didn’t finish. Try again or go back to sign-in.");
+        return;
+      }
+      var response = await post("/api/admin/mfa", { challengeId: challenge.challengeId, credential: credential });
+      if (!response.ok) {
+        showCredentials();
+        setMsg("The passkey couldn’t be verified. Please sign in and try again.");
+        return;
+      }
+      passkeyChallenge = null;
+      setMsg("");
+      await load();
+    } catch {
+      showCredentials();
+      setMsg("Couldn’t confirm sign-in. Check your connection and try again.");
+    } finally {
+      passkeyBtn.disabled = false;
+      cancelPasskey.disabled = false;
+    }
+  });
+
+  cancelPasskey.addEventListener("click", function () {
+    showCredentials();
+    setMsg("");
   });
 
   logoutBtn.addEventListener("click", function () {
