@@ -141,3 +141,32 @@
   .ad-check { align-items: flex-start; }
   .ad-check input { margin-top: 3px; }
 }
+
+.ad-security { margin-top: 20px; }
+.ad-security h2 { margin-bottom: 8px; }
+.ad-security p { margin: 0; color: var(--text-dim); line-height: 1.55; }
+.ad-security-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.ad-security-actions[hidden] { display: none; }
+.ad-security .ad-step { margin-top: 16px; }
+.ad-security .ad-step .ad-security-actions { margin-top: 0; }
+.ad-security .ad-msg { margin-top: 12px; color: #a32437; }
+.ad-security .ad-msg:empty { display: none; }
+.ad-security .ad-msg.is-info { color: var(--text-dim-2); }
+.ad-btn-primary { background: var(--grad-brand); color: var(--ink); }
+.ad-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.ad-btn:disabled { cursor: default; opacity: 0.65; }
+
+.ad-recovery-result { max-width: 560px; margin: 0 auto 24px; }
+.ad-recovery-code {
+  display: block;
+  margin: 16px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border-btn);
+  border-radius: 12px;
+  font-family: var(--font-mono, monospace);
+  font-size: 16px;
+  color: var(--text);
+  background: var(--panel-2);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
