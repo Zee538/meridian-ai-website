@@ -7,17 +7,21 @@ const KEEP_DAYS = 425;
 export default async () => {
   const store = getStore("analytics");
   const cutoff = new Date(Date.now() - KEEP_DAYS * 86400000).toISOString().slice(0, 10);
-  const { directories } = await store.list({ directories: true, prefix: "e/" });
 
   let deleted = 0;
-  for (const dir of directories || []) {
-    const match = /(\d{4}-\d{2}-\d{2})/.exec(dir);
-    if (!match || match[1] >= cutoff) continue;
-    const { blobs } = await store.list({ prefix: `e/${match[1]}/` });
-    for (let i = 0; i < blobs.length; i += 25) {
-      await Promise.all(blobs.slice(i, i + 25).map((b) => store.delete(b.key)));
+  for (const prefix of ["e/", "l/"]) {
+    const { directories } = await store.list({ directories: true, prefix });
+    for (const directory of directories || []) {
+      if (!directory.startsWith(prefix)) continue;
+      const day = /^(\d{4}-\d{2}-\d{2})\/$/.exec(directory.slice(prefix.length))?.[1];
+      if (!day || day >= cutoff) continue;
+      for await (const { blobs } of store.list({ prefix: directory, paginate: true })) {
+        for (let i = 0; i < blobs.length; i += 25) {
+          await Promise.all(blobs.slice(i, i + 25).map((b) => store.delete(b.key)));
+        }
+        deleted += blobs.length;
+      }
     }
-    deleted += blobs.length;
   }
   console.log(`analytics purge: removed ${deleted} records older than ${cutoff}`);
   await purgeAdminRevocations(getStore({ name: "auth", consistency: "strong" }));
