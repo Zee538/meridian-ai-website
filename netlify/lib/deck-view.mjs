@@ -47,7 +47,7 @@ export function screen(kind, notice = '', status = 200, fypView = '') {
       <p>${description}</p>
       ${notice ? `<p class="notice" role="alert">${escape(notice)}</p>` : ''}
       ${fields ? `<form action="${action}" method="post">${fields}<input type="text" name="fax" autocomplete="off" hidden tabindex="-1"><button class="primary" type="submit">${submit}</button></form>` : ''}
-      <div class="help">${kind === 'signin' ? link('activate', 'Set password') + link('request', 'Request access') : link('signin', 'Back to sign in')}</div>
+      <div class="help">${kind === 'signin' ? link('activate', 'Set password') + link('request', 'Request access') + '<a href="/admin/">Analytics admin</a>' : link('signin', 'Back to sign in')}</div>
       ${kind === 'activate' ? '<p class="support">Need a new code? <a href="/contact/">Contact Meridian</a></p>' : ''}
     </section>
     <div class="brand-panel" aria-hidden="true"><img src="/assets/logo-compass.png" alt="" width="230" height="230"></div>

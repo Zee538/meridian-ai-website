@@ -2,9 +2,9 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { generateAuthenticationOptions, generateRegistrationOptions, verifyAuthenticationResponse, verifyRegistrationResponse } from "@simplewebauthn/server";
 import { authenticateDeckPassword, readDeckAccount } from "./deck-gateway.mjs";
 import { json } from "./auth.mjs";
+import { listSessionHistory, SESSION_HISTORY_DAYS, SESSION_MS, sessionDevice, sessionKeyForId } from "./analytics-session-history.mjs";
 
 export const ADMIN_COOKIE = "__Host-meridian_analytics";
-const SESSION_MS = 8 * 60 * 60 * 1000;
 const CHALLENGE_MS = 3 * 60 * 1000;
 const WINDOW_MS = 15 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -68,6 +68,15 @@ function credentialsRecord(data) {
   return { passkeys: [data], generation: INITIAL_GENERATION };
 }
 
+function matchesCredential(session, factors) {
+  return factors && factors.generation === (session.generation ?? INITIAL_GENERATION) &&
+    factors.passkeys.some(({ id }) => id === session.credentialId);
+}
+
+function usableSession(session, now) {
+  return session && !session.revokedAt && Number.isFinite(session.expires) && session.expires > now;
+}
+
 function recoveryHash(accountId, input) {
   if (typeof input !== "string" || input.length > 100) return null;
   const value = input.replace(/[\s-]/g, "").toLowerCase();
@@ -89,7 +98,7 @@ export function createAnalyticsAdmin({ authStore, deckStore, origin, allowedEmai
   const rpID = new URL(origin).hostname;
   const admins = new Set(allowedEmailHashes);
   const configured = admins.size === 2 && [...admins].every((fingerprint) => /^[a-f0-9]{64}$/.test(fingerprint));
-  const allowed = (email) => admins.has(hash(email));
+  const allowed = (email) => typeof email === "string" && admins.has(hash(email));
   const factorKey = (id) => "credentials/" + id;
 
   async function activeAccount(email, id, version) {
@@ -103,10 +112,10 @@ export function createAnalyticsAdmin({ authStore, deckStore, origin, allowedEmai
     const key = browserSessionKey(req);
     if (!key) return null;
     const session = await authStore.get(key, { type: "json" });
-    if (!session || session.expires <= Date.now() || !await activeAccount(session.email, session.id, session.version)) return null;
+    if (!usableSession(session, Date.now()) || !await activeAccount(session.email, session.id, session.version)) return null;
     const factors = credentialsRecord(await authStore.get(factorKey(session.id), { type: "json" }));
-    if (!factors || factors.generation !== (session.generation ?? INITIAL_GENERATION) ||
-        !factors.passkeys.some(({ id }) => id === session.credentialId)) return null;
+    if (!matchesCredential(session, factors)) return null;
+    if (session.provisional) await confirmSession({ key });
     return { key, session, factors };
   }
 
@@ -187,6 +196,72 @@ export function createAnalyticsAdmin({ authStore, deckStore, origin, allowedEmai
     }
   }
 
+  async function markRevoked(key, now) {
+    const record = await authStore.getWithMetadata(key, { type: "json" });
+    if (!usableSession(record?.data, now)) return false;
+    const saved = await authStore.setJSON(key, { ...record.data, revokedAt: now }, { onlyIfMatch: record.etag });
+    if (saved.modified) return true;
+    // A competing sign-out is harmless. If the record still represents an
+    // active session, fail closed so the request can be retried.
+    const current = await authStore.get(key, { type: "json" });
+    if (usableSession(current, now)) throw Error("Could not revoke analytics session");
+    return false;
+  }
+
+  async function targetSession(id, current, now) {
+    const key = sessionKeyForId(id);
+    if (!key || key === current.key) return null;
+    const target = await authStore.get(key, { type: "json" });
+    if (!usableSession(target, now) || !await activeAccount(target.email, target.id, target.version)) return null;
+    const factors = credentialsRecord(await authStore.get(factorKey(target.id), { type: "json" }));
+    return matchesCredential(target, factors) ? { key, session: target } : null;
+  }
+
+  async function sessions(req) {
+    try {
+      const data = await readAction(req, origin);
+      if (data instanceof Response) return data;
+      const current = await readSession(req);
+      if (!current) return fail(401, "unauthorized");
+      const now = Date.now();
+      if (data.action === "list") {
+        const accounts = new Map();
+        const factors = new Map();
+        const loadAccount = (email) => {
+          if (!accounts.has(email)) accounts.set(email, readDeckAccount(deckStore, email));
+          return accounts.get(email);
+        };
+        const loadFactors = (id) => {
+          if (!factors.has(id)) factors.set(id, authStore.get(factorKey(id), { type: "json" }).then(credentialsRecord));
+          return factors.get(id);
+        };
+        const activity = await listSessionHistory({
+          store: authStore, currentKey: current.key, now, includeOwner: allowed,
+          async checkSession(session) {
+            const account = await loadAccount(session.email);
+            return account?.id === session.id && account.version === session.version &&
+              matchesCredential(session, await loadFactors(session.id));
+          },
+        });
+        return await readSession(req) ? json(activity) : fail(401, "unauthorized");
+      }
+      if (data.action !== "revoke") return fail(400, "bad_request");
+      if (!await take(authStore, "session-revoke|" + current.session.id, now, 12)) return fail(429, "rate_limited");
+      const target = await targetSession(data.id, current, now);
+      if (!target) return fail(404, "session_unavailable");
+      if (target.session.id === current.session.id) {
+        return await markRevoked(target.key, now) ? json({ ok: true }) : fail(404, "session_unavailable");
+      }
+      return await issueChallenge({
+        intent: "revoke-session", targetId: data.id,
+        email: current.session.email, accountId: current.session.id, version: current.session.version,
+        generation: current.factors.generation, sessionKey: current.key,
+      }, current.factors.passkeys, now);
+    } catch {
+      return fail(503, "sessions_unavailable");
+    }
+  }
+
   async function registration(state, response) {
     try {
       const result = await verifyRegistrationResponse({
@@ -208,11 +283,13 @@ export function createAnalyticsAdmin({ authStore, deckStore, origin, allowedEmai
     } catch { return null; }
   }
 
-  async function saveSession(state, credentialId, generation, now) {
+  async function saveSession(state, credentialId, generation, now, device, provisional = false) {
     const sid = token(now);
     const key = recordKey("sessions", sid);
     const saved = await authStore.setJSON(key, {
       email: state.email, id: state.accountId, version: state.version, credentialId, generation, expires: now + SESSION_MS,
+      issuedAt: now, device, provisional,
+      method: state.intent === "recover" ? "recovery" : state.intent === "enroll" ? "enrollment" : "passkey",
     }, { onlyIfNew: true });
     return saved.modified ? { sid, key } : null;
   }
@@ -221,7 +298,19 @@ export function createAnalyticsAdmin({ authStore, deckStore, origin, allowedEmai
     return json({ ok: true, ...extra }, 200, { "set-cookie": adminCookie(session.sid, SESSION_MS / 1000) });
   }
 
-  async function finishRegistration(state, response, current, stored, now) {
+  async function confirmSession(session) {
+    try {
+      const record = await authStore.getWithMetadata(session.key, { type: "json" });
+      if (record?.data.provisional) {
+        await authStore.setJSON(session.key, { ...record.data, provisional: false }, { onlyIfMatch: record.etag });
+      }
+    } catch {
+      // The committed credential already makes this session valid. Its
+      // activity is still visible while the session remains active.
+    }
+  }
+
+  async function finishRegistration(state, response, current, stored, now, device) {
     const { intent, accountId } = state;
     if (intent === "enroll" && current) return fail(409, "conflict");
     if (intent === "add-backup" && current.passkeys.length >= MAX_PASSKEYS) return fail(409, "passkey_limit");
@@ -237,7 +326,7 @@ export function createAnalyticsAdmin({ authStore, deckStore, origin, allowedEmai
       : { generation: recovery ? randomBytes(16).toString("hex") : INITIAL_GENERATION,
         passkeys: [credential], ...(recovery && { recoveryDigest: recovery.digest }) };
 
-    const session = intent === "add-backup" ? null : await saveSession(state, credential.id, next.generation, now);
+    const session = intent === "add-backup" ? null : await saveSession(state, credential.id, next.generation, now, device, true);
     if (intent !== "add-backup" && !session) return fail(503, "login_unavailable");
     // The pending session stays unusable until this credential and generation commit.
     let committed = false;
@@ -249,10 +338,11 @@ export function createAnalyticsAdmin({ authStore, deckStore, origin, allowedEmai
     }
     if (!committed) return fail(409, "conflict");
     if (!session) return json({ ok: true });
+    await confirmSession(session);
     return sessionResponse(session, recovery ? { recoveryCode: recovery.display } : undefined);
   }
 
-  async function finishAssertion(state, response, current, stored, now) {
+  async function finishAssertion(state, response, current, stored, now, req) {
     const factor = current.passkeys.find(({ id }) => id === response.id);
     if (!factor) return fail(401, "verification_failed");
     const updated = await assertion(state, response, factor);
@@ -268,7 +358,13 @@ export function createAnalyticsAdmin({ authStore, deckStore, origin, allowedEmai
       return issueChallenge({ intent: "add-backup", email: state.email, accountId: state.accountId, version: state.version,
         generation: current.generation, sessionKey: state.sessionKey }, passkeys, now);
     }
-    const session = await saveSession(state, factor.id, current.generation, now);
+    if (state.intent === "revoke-session") {
+      const requester = await readSession(req);
+      if (requester?.key !== state.sessionKey) return fail(401, "unauthorized");
+      const target = await targetSession(state.targetId, requester, now);
+      return target && await markRevoked(target.key, now) ? json({ ok: true }) : fail(404, "session_unavailable");
+    }
+    const session = await saveSession(state, factor.id, current.generation, now, sessionDevice(req));
     return session ? sessionResponse(session) : fail(503, "login_unavailable");
   }
 
@@ -285,10 +381,10 @@ export function createAnalyticsAdmin({ authStore, deckStore, origin, allowedEmai
       if (!state?.challenge || state.expires <= now) return fail(401, "challenge_expired");
 
       const intent = state.intent ?? (state.mode === "register" ? "enroll" : state.mode === "authenticate" ? "login" : null);
-      if (!["enroll", "login", "recover", "approve-backup", "add-backup", "rotate-recovery"].includes(intent)) {
+      if (!["enroll", "login", "recover", "approve-backup", "add-backup", "rotate-recovery", "revoke-session"].includes(intent)) {
         return fail(401, "challenge_expired");
       }
-      const management = ["approve-backup", "add-backup", "rotate-recovery"].includes(intent);
+      const management = ["approve-backup", "add-backup", "rotate-recovery", "revoke-session"].includes(intent);
       if (management) {
         const current = await readSession(req);
         if (!current || current.key !== state.sessionKey || current.session.id !== state.accountId ||
@@ -304,8 +400,8 @@ export function createAnalyticsAdmin({ authStore, deckStore, origin, allowedEmai
 
       const action = { ...state, intent };
       return await (["enroll", "add-backup", "recover"].includes(intent)
-        ? finishRegistration(action, data.credential, current, stored, now)
-        : finishAssertion(action, data.credential, current, stored, now));
+        ? finishRegistration(action, data.credential, current, stored, now, sessionDevice(req))
+        : finishAssertion(action, data.credential, current, stored, now, req));
     } catch {
       return fail(503, "login_unavailable");
     }
@@ -321,19 +417,19 @@ export function createAnalyticsAdmin({ authStore, deckStore, origin, allowedEmai
       const action = await readAction(req, origin);
       if (action instanceof Response) return action;
       const key = browserSessionKey(req);
-      if (key) await authStore.delete(key);
+      if (key) await markRevoked(key, Date.now());
       return json({ ok: true }, 200, { "set-cookie": adminCookie("", 0) });
     } catch {
       return fail(503, "logout_unavailable");
     }
   }
 
-  return { login, security, complete, authorize, logout };
+  return { login, security, sessions, complete, authorize, logout };
 }
 
 export async function purgeAnalyticsAdmin(store, now = Date.now()) {
-  const cutoff = day(now - DAY_MS);
   for (const prefix of ["sessions/", "challenges/", "traffic/"]) {
+    const cutoff = day(now - (prefix === "sessions/" ? SESSION_HISTORY_DAYS : 1) * DAY_MS);
     const { directories } = await store.list({ directories: true, prefix });
     for (const dir of directories) {
       if (!dir.startsWith(prefix) || !/^\d{4}-\d{2}-\d{2}\/$/.test(dir.slice(prefix.length)) || dir.slice(prefix.length, -1) >= cutoff) continue;
