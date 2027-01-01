@@ -23,6 +23,7 @@
   </a>
   <div class="ad-top-actions">
     <a class="ad-link" href="/">Back to site</a>
+    <a id="accountSecurityLink" class="ad-link" href="#analyticsSecurity" hidden>Account security</a>
     <button class="ad-btn ad-btn-quiet" id="logout" type="button" hidden>Log out</button>
   </div>
 </header>
@@ -40,7 +41,14 @@
         <label class="ad-field" for="password"><span>Password</span>
           <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
         </label>
+        <div id="recoveryFields" class="ad-step" hidden>
+          <label class="ad-field" for="recoveryCode"><span>Recovery code</span>
+            <input id="recoveryCode" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="100" disabled>
+          </label>
+          <p class="ad-passkey-help">Finishing recovery replaces your analytics passkeys and signs out your other analytics sessions.</p>
+        </div>
         <button id="loginBtn" type="submit" class="mh-btn mh-btn-brand mh-btn-lg ad-wide">Continue</button>
+        <button id="recoveryToggle" type="button" aria-expanded="false" aria-controls="recoveryFields" class="ad-btn ad-btn-quiet">Use a recovery code</button>
       </form>
       <div class="ad-step" id="passkeyStep" hidden>
         <p id="passkeyHelp" class="ad-passkey-help"></p>
@@ -49,6 +57,13 @@
       </div>
       <p id="loginMsg" class="ad-msg" role="status"></p>
     </div>
+  </section>
+
+  <section id="recoveryResult" class="ad-card ad-security ad-recovery-result" aria-labelledby="recoveryResultTitle" hidden>
+    <h2 id="recoveryResultTitle" tabindex="-1">Save your recovery code</h2>
+    <p>This single-use code is shown once. Keep it somewhere secure that you can access if you lose your passkeys.</p>
+    <code id="issuedRecoveryCode" class="ad-recovery-code" aria-label="Your recovery code" tabindex="0"></code>
+    <button id="recoveryDone" type="button" class="ad-btn">Done</button>
   </section>
 
   <section id="dash" class="ad-dash" hidden>
@@ -85,6 +100,23 @@
       <div class="ad-card"><h2>Countries</h2><ul class="ad-list" id="lCountries"></ul></div>
       <div class="ad-card"><h2>Devices</h2><ul class="ad-list" id="lDevices"></ul></div>
     </div>
+
+    <section id="analyticsSecurity" class="ad-card ad-security" aria-labelledby="analyticsSecurityTitle" tabindex="-1">
+      <h2 id="analyticsSecurityTitle">Account security</h2>
+      <p id="securitySummary">Add a backup passkey on a second device or security key.</p>
+      <div id="securityActions" class="ad-security-actions">
+        <button id="addBackupPasskey" data-action="add-passkey" type="button" class="ad-btn">Add backup passkey</button>
+        <button id="rotateRecoveryCode" data-action="rotate-recovery" type="button" class="ad-btn">Generate recovery code</button>
+      </div>
+      <div id="securityStep" class="ad-step" hidden>
+        <p id="securityHelp"></p>
+        <div class="ad-security-actions">
+          <button id="securityPasskeyBtn" aria-describedby="securityHelp" type="button" class="ad-btn ad-btn-primary">Verify passkey</button>
+          <button id="cancelSecurityStep" type="button" class="ad-btn ad-btn-quiet">Cancel</button>
+        </div>
+      </div>
+      <p id="securityMsg" class="ad-msg" role="status"></p>
+    </section>
 
     <div class="ad-card ad-notes">
       <label class="ad-check" for="ignoreMe"><input id="ignoreMe" type="checkbox"><span>Don't count my visits in this browser</span></label>

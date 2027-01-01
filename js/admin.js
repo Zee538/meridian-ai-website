@@ -5,19 +5,32 @@
   var passkeyBtn = $("passkeyBtn"), cancelPasskey = $("cancelPasskey");
   var days = 7, loadVersion = 0;
   var passkeyChallenge = null;
+  var recoveryMode = false, recoveryReceiptFromLogin = false;
+  var securityStage = null, securityVersion = 0, securityBusy = false, atPasskeyLimit = false;
+  var recoveryResult = $("recoveryResult"), recoveryToggle = $("recoveryToggle");
+  var addBackupPasskey = $("addBackupPasskey"), rotateRecoveryCode = $("rotateRecoveryCode");
+  var securityPasskeyBtn = $("securityPasskeyBtn"), cancelSecurityStep = $("cancelSecurityStep");
 
   function show(which) {
+    var openingDashboard = which === "dash" && dashView.hidden;
     boot.hidden = true;
     loginView.hidden = which !== "login";
     dashView.hidden = which !== "dash";
     logoutBtn.hidden = which !== "dash";
+    $("accountSecurityLink").hidden = which !== "dash";
     document.title = (which === "dash" ? "Analytics" : "Analytics sign-in") + " | Meridian AI Solutions";
     if (which === "login") {
       ["kViews", "kVisitors", "kRatio", "chart", "lPages", "lRefs", "lCountries", "lDevices", "updated"].forEach(function (id) {
         $(id).replaceChildren();
       });
+      atPasskeyLimit = false;
+      $("securitySummary").textContent = "Add a backup passkey on a second device or security key.";
+      rotateRecoveryCode.textContent = "Generate recovery code";
+      clearRecoveryResult();
+      endSecurityStep();
       showCredentials();
     }
+    if (openingDashboard) refreshSecurityStatus();
   }
 
   function showCredentials() {
@@ -25,16 +38,36 @@
     passkeyStep.hidden = true;
     loginForm.hidden = false;
     $("password").value = "";
+    $("recoveryCode").value = "";
     $("email").focus();
+  }
+
+  function setRecoveryMode(active) {
+    recoveryMode = active;
+    $("recoveryFields").hidden = !active;
+    $("recoveryCode").disabled = !active;
+    $("recoveryCode").required = active;
+    if (!active) $("recoveryCode").value = "";
+    recoveryToggle.textContent = active ? "Use a passkey instead" : "Use a recovery code";
+    recoveryToggle.setAttribute("aria-expanded", String(active));
+  }
+
+  function isChallenge(value, mode) {
+    return value && value.challengeId && value.options && value.mode === mode;
   }
 
   function showPasskey(challenge) {
     passkeyChallenge = challenge;
-    var registering = challenge.mode === "register";
-    $("passkeyHelp").textContent = registering
-      ? "Create your analytics passkey with your device’s screen lock or a security key."
-      : "Use the passkey you set up for analytics. Your device may ask for your screen lock or security key.";
-    passkeyBtn.textContent = registering ? "Create passkey" : "Verify passkey";
+    if (recoveryMode) {
+      $("passkeyHelp").textContent = "Create a replacement passkey to finish recovery. You’ll receive a fresh recovery code.";
+      passkeyBtn.textContent = "Create replacement passkey";
+    } else if (challenge.mode === "register") {
+      $("passkeyHelp").textContent = "Create your analytics passkey with your device’s screen lock or a security key.";
+      passkeyBtn.textContent = "Create passkey";
+    } else {
+      $("passkeyHelp").textContent = "Use one of your analytics passkeys. Your device may ask for your screen lock or security key.";
+      passkeyBtn.textContent = "Verify passkey";
+    }
     loginForm.hidden = true;
     passkeyStep.hidden = false;
     setMsg("");
@@ -55,6 +88,94 @@
     var m = $("loginMsg");
     m.textContent = text || "";
     m.className = "ad-msg" + (info ? " is-info" : "");
+  }
+
+  function setSecurityMsg(text, info) {
+    var message = $("securityMsg");
+    message.textContent = text || "";
+    message.className = "ad-msg" + (info ? " is-info" : "");
+  }
+
+  function syncSecurityButtons() {
+    var managing = securityBusy || Boolean(securityStage) || !recoveryResult.hidden;
+    addBackupPasskey.disabled = managing || atPasskeyLimit;
+    rotateRecoveryCode.disabled = managing;
+    securityPasskeyBtn.disabled = securityBusy;
+    cancelSecurityStep.disabled = securityBusy;
+  }
+
+  function endSecurityStep(text, info) {
+    securityVersion++;
+    securityStage = null;
+    securityBusy = false;
+    $("securityActions").hidden = false;
+    $("securityStep").hidden = true;
+    setSecurityMsg(text, info);
+    syncSecurityButtons();
+  }
+
+  function showSecurityStep(action, challenge) {
+    var addingBackup = challenge.mode === "register";
+    securityStage = { action: action, challenge: challenge };
+    if (addingBackup) {
+      $("securityHelp").textContent = "Use a different device or security key to create your backup passkey.";
+    } else if (action === "rotate-recovery") {
+      $("securityHelp").textContent = "Verify a passkey to issue a new recovery code. The previous code will stop working.";
+    } else {
+      $("securityHelp").textContent = "Verify a passkey already on this account before adding a backup.";
+    }
+    securityPasskeyBtn.textContent = addingBackup ? "Create backup passkey" : "Verify passkey";
+    $("securityActions").hidden = true;
+    $("securityStep").hidden = false;
+    setSecurityMsg("");
+  }
+
+  function clearRecoveryResult() {
+    recoveryResult.hidden = true;
+    recoveryReceiptFromLogin = false;
+    $("issuedRecoveryCode").textContent = "";
+    syncSecurityButtons();
+  }
+
+  function showRecoveryResult(code, afterRecovery) {
+    recoveryReceiptFromLogin = afterRecovery;
+    $("issuedRecoveryCode").textContent = code;
+    $("recoveryDone").textContent = afterRecovery ? "Continue to analytics" : "Done";
+    if (afterRecovery) {
+      loginView.hidden = true;
+      passkeyStep.hidden = true;
+      setRecoveryMode(false);
+    }
+    recoveryResult.hidden = false;
+    syncSecurityButtons();
+    $("recoveryResultTitle").focus();
+  }
+
+  async function refreshSecurityStatus() {
+    var version = securityVersion;
+    try {
+      var response = await post("/api/admin/security", { action: "status" });
+      if (!response.ok || version !== securityVersion || dashView.hidden) return;
+      var status = await response.json();
+      if (version !== securityVersion || dashView.hidden || !Number.isInteger(status.passkeyCount) || !Number.isInteger(status.maxPasskeys)) return;
+      atPasskeyLimit = status.passkeyCount >= status.maxPasskeys;
+      var count = status.passkeyCount === 1 ? "1 passkey registered." : status.passkeyCount + " passkeys registered.";
+      $("securitySummary").textContent = atPasskeyLimit
+        ? count + " This account has reached its passkey limit."
+        : count + " Add a backup on a second device or security key.";
+      rotateRecoveryCode.textContent = status.hasRecoveryCode ? "Replace recovery code" : "Generate recovery code";
+      syncSecurityButtons();
+    } catch {
+      // Keep the security actions available if the status request fails.
+    }
+  }
+
+  async function securityError(response) {
+    var result = await response.json().catch(function () { return {}; });
+    if (response.status === 429) return "Too many attempts. Please wait before trying again.";
+    if (result.error === "passkey_limit") return "This account has reached its passkey limit.";
+    if (result.error === "conflict") return "Your account changed during this step. Start again.";
+    return "This security change couldn’t be verified. Start again or sign back in.";
   }
 
   function fmt(n) { return Number(n).toLocaleString("en-US"); }
@@ -193,14 +314,23 @@
       return;
     }
     loginBtn.disabled = true;
+    recoveryToggle.disabled = true;
     loadVersion++;
     setMsg("Checking your account…", true);
     try {
-      var pending = post("/api/admin/login", { email: $("email").value.trim(), password: $("password").value });
+      var details = { email: $("email").value.trim(), password: $("password").value };
+      if (recoveryMode) details.recoveryCode = $("recoveryCode").value.trim();
+      var pending = post("/api/admin/login", details);
       $("password").value = "";
+      $("recoveryCode").value = "";
+      details.password = "";
+      if (recoveryMode) details.recoveryCode = "";
       var response = await pending;
-      if (response.status === 401 || response.status === 403) {
-        setMsg("Sign-in couldn’t be verified. Check your Meridian Deck details and analytics access.");
+      if ([400, 401, 403].includes(response.status)) {
+        var result = await response.json().catch(function () { return {}; });
+        setMsg(result.error === "recovery_invalid"
+          ? "That recovery code couldn’t be verified. Check the code and enter your password again."
+          : "Sign-in couldn’t be verified. Check your Meridian Deck details and analytics access.");
         return;
       }
       if (response.status === 429) {
@@ -212,7 +342,7 @@
         return;
       }
       var challenge = await response.json();
-      if (!challenge?.challengeId || !challenge.options || !["register", "authenticate"].includes(challenge.mode)) {
+      if (!isChallenge(challenge, "register") && (recoveryMode || !isChallenge(challenge, "authenticate"))) {
         setMsg("Analytics sign-in is temporarily unavailable. Please try again.");
         return;
       }
@@ -221,7 +351,14 @@
       setMsg("Couldn’t reach the server. Check your connection and try again.");
     } finally {
       loginBtn.disabled = false;
+      recoveryToggle.disabled = false;
     }
+  });
+
+  recoveryToggle.addEventListener("click", function () {
+    setRecoveryMode(!recoveryMode);
+    setMsg("");
+    (recoveryMode ? $("recoveryCode") : $("email")).focus();
   });
 
   passkeyBtn.addEventListener("click", async function () {
@@ -249,7 +386,13 @@
       }
       passkeyChallenge = null;
       setMsg("");
-      await load();
+      var result = await response.json();
+      if (typeof result.recoveryCode === "string" && result.recoveryCode) {
+        showRecoveryResult(result.recoveryCode, true);
+      } else {
+        setRecoveryMode(false);
+        await load();
+      }
     } catch {
       showCredentials();
       setMsg("Couldn’t confirm sign-in. Check your connection and try again.");
@@ -264,8 +407,122 @@
     setMsg("");
   });
 
+  async function beginSecurityAction(event) {
+    if (securityBusy || securityStage || !recoveryResult.hidden || dashView.hidden) return;
+    var action = event.currentTarget.dataset.action;
+    var version = ++securityVersion;
+    securityBusy = true;
+    syncSecurityButtons();
+    setSecurityMsg("Preparing verification…", true);
+    try {
+      var response = await post("/api/admin/security", { action: action });
+      if (version !== securityVersion) return;
+      if (!response.ok) {
+        var message = await securityError(response);
+        if (version === securityVersion) endSecurityStep(message);
+        return;
+      }
+      var challenge = await response.json();
+      if (version !== securityVersion) return;
+      if (!isChallenge(challenge, "authenticate")) {
+        endSecurityStep("Account security is temporarily unavailable. Please try again.");
+        return;
+      }
+      showSecurityStep(action, challenge);
+    } catch {
+      if (version === securityVersion) endSecurityStep("Couldn’t reach the server. Please try again.");
+    } finally {
+      if (version === securityVersion) {
+        securityBusy = false;
+        syncSecurityButtons();
+        if (securityStage) securityPasskeyBtn.focus();
+      }
+    }
+  }
+
+  addBackupPasskey.addEventListener("click", beginSecurityAction);
+  rotateRecoveryCode.addEventListener("click", beginSecurityAction);
+  cancelSecurityStep.addEventListener("click", function () {
+    var action = securityStage?.action;
+    endSecurityStep();
+    (action === "add-passkey" && !addBackupPasskey.disabled ? addBackupPasskey : rotateRecoveryCode).focus();
+  });
+
+  securityPasskeyBtn.addEventListener("click", async function () {
+    if (!securityStage || securityBusy) return;
+    var stage = securityStage, version = securityVersion;
+    securityBusy = true;
+    syncSecurityButtons();
+    setSecurityMsg("Follow the passkey prompt on your device.", true);
+    try {
+      var credential;
+      try {
+        var passkeys = window.SimpleWebAuthnBrowser;
+        credential = stage.challenge.mode === "register"
+          ? await passkeys.startRegistration({ optionsJSON: stage.challenge.options })
+          : await passkeys.startAuthentication({ optionsJSON: stage.challenge.options });
+      } catch {
+        if (version === securityVersion) setSecurityMsg("The passkey prompt didn’t finish. Try again or cancel.");
+        return;
+      }
+      if (version !== securityVersion) return;
+      var response = await post("/api/admin/mfa", { challengeId: stage.challenge.challengeId, credential: credential });
+      if (version !== securityVersion) return;
+      if (!response.ok) {
+        var message = await securityError(response);
+        if (version === securityVersion) endSecurityStep(message);
+        refreshSecurityStatus();
+        return;
+      }
+      var result = await response.json();
+      if (version !== securityVersion) return;
+      if (stage.action === "add-passkey" && stage.challenge.mode === "authenticate" && isChallenge(result, "register")) {
+        showSecurityStep(stage.action, result);
+        return;
+      }
+      if (typeof result.recoveryCode === "string" && result.recoveryCode) {
+        endSecurityStep("Recovery code updated.", true);
+        showRecoveryResult(result.recoveryCode, false);
+      } else if (stage.action === "add-passkey" && stage.challenge.mode === "register" && result.ok) {
+        endSecurityStep("Backup passkey added.", true);
+        addBackupPasskey.focus();
+      } else {
+        endSecurityStep("The security change couldn’t be confirmed. Please try again.");
+      }
+      refreshSecurityStatus();
+    } catch {
+      if (version === securityVersion) endSecurityStep("Couldn’t confirm the security change. Please try again.");
+    } finally {
+      if (version === securityVersion) {
+        securityBusy = false;
+        syncSecurityButtons();
+        if (securityStage) securityPasskeyBtn.focus();
+      }
+    }
+  });
+
+  $("recoveryDone").addEventListener("click", function () {
+    var afterRecovery = recoveryReceiptFromLogin;
+    clearRecoveryResult();
+    if (afterRecovery) {
+      boot.hidden = false;
+      load();
+    } else {
+      rotateRecoveryCode.focus();
+    }
+  });
+  window.addEventListener("pagehide", function () {
+    $("recoveryCode").value = "";
+    clearRecoveryResult();
+  });
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted && dashView.hidden && loginView.hidden) load();
+  });
+
   logoutBtn.addEventListener("click", function () {
     logoutBtn.disabled = true;
+    clearRecoveryResult();
+    endSecurityStep();
     loadVersion++;
     fetch("/api/admin/logout", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: "{}" })
       .then(function (r) {
