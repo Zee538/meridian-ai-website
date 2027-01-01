@@ -17,3 +17,6 @@
 /deck/*
   Cache-Control: private, no-store
   X-Robots-Tag: noindex, nofollow
+
+/demo/fyp/*
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; frame-src https://fyp-builders-mall-demo.rinaristcyr3.chatgpt.site; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; form-action https://fyp-builders-mall-demo.rinaristcyr3.chatgpt.site; object-src 'none'; frame-ancestors 'none'
