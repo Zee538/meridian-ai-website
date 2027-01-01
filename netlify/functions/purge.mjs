@@ -1,4 +1,5 @@
 import { getStore } from "@netlify/blobs";
+import { purgeAdminRevocations } from "../lib/auth.mjs";
 
 const KEEP_DAYS = 425;
 
@@ -18,6 +19,7 @@ export default async () => {
     deleted += blobs.length;
   }
   console.log(`analytics purge: removed ${deleted} records older than ${cutoff}`);
+  await purgeAdminRevocations(getStore({ name: "auth", consistency: "strong" }));
 };
 
 export const config = { schedule: "@daily" };
